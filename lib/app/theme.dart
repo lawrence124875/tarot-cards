@@ -150,12 +150,18 @@ class AppFonts {
       'NotoNaskhArabic', 'NotoSansArabic', ['NotoSerifTC', 'NotoSerifSC'], ['NotoSansTC', 'NotoSansSC'],
       tracking: false);
 
+  /// 歐洲五語（de、fr、it、tr、pl，2026-11-30）：Noto Serif／Sans 為主（思源 TC 缺 ę ł ś ı ş ğ 等字母），
+  /// 中文字（使用者輸入）由 TC、SC 補。
+  static const latin =
+      AppFonts._('NotoSerif', 'NotoSans', ['NotoSerifTC', 'NotoSerifSC'], ['NotoSansTC', 'NotoSansSC']);
+
   /// 語言代碼（Locale.languageCode）→ 字族組合。
   static AppFonts forLanguage(String languageCode) => switch (languageCode) {
         'ja' => japanese,
         'ko' => korean,
         'th' => thai,
         'ar' => arabic,
+        'de' || 'fr' || 'it' || 'tr' || 'pl' => latin,
         _ => chinese,
       };
 
