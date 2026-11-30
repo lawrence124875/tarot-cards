@@ -182,6 +182,15 @@ flutter:
     - family: NotoSerifThai
       fonts:
         - asset: assets/fonts/NotoSerifThai-400.ttf
+    # 歐洲五語（de、fr、it、tr、pl）主字型（2026-11-30）
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-400.ttf
+        - asset: assets/fonts/NotoSans-500.ttf
+          weight: 500
+    - family: NotoSerif
+      fonts:
+        - asset: assets/fonts/NotoSerif-400.ttf
     # 阿拉伯文介面的主字型（HANDOFF §15）
     - family: NotoSansArabic
       fonts:

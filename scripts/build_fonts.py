@@ -87,6 +87,38 @@ AR_WEIGHTS = [
 ]
 
 
+# 歐洲五語（de、fr、it、tr、pl，2026-11-30）：思源 TC 的拉丁字形缺 ę ł ś ı ş ğ 等，改用 Noto Sans／Serif 為主字型，
+# 只收拉丁字母（含擴充 A／B、附加符號、Latin Extended Additional）、一般標點與貨幣符號，固定 wdth 100。
+LATIN_WEIGHTS = [
+    ("NotoSans[wdth,wght].ttf", "NotoSans", 400),
+    ("NotoSans[wdth,wght].ttf", "NotoSans", 500),
+    ("NotoSerif[wdth,wght].ttf", "NotoSerif", 400),
+]
+LATIN_RANGES = [(0x20, 0x7E), (0xA0, 0x24F), (0x300, 0x36F), (0x1E00, 0x1EFF), (0x2000, 0x206F), (0x20A0, 0x20CF),
+                (0x2100, 0x214F), (0x2190, 0x21FF)]
+
+
+def latin_subset(src, out, cache) -> None:
+    codepoints = {c for a, b in LATIN_RANGES for c in range(a, b + 1)}
+    for fname, family, wght in LATIN_WEIGHTS:
+        if not (src / fname).exists():
+            raise SystemExit(f"缺少 {fname}")
+        if fname not in cache:
+            cache[fname] = TTFont(src / fname)
+        font = instancer.instantiateVariableFont(cache[fname], {"wght": wght, "wdth": 100}, inplace=False)
+        opts = subset.Options()
+        opts.layout_features = ["*"]
+        opts.name_IDs = ["*"]
+        opts.notdef_outline = True
+        opts.hinting = False
+        sub = subset.Subsetter(opts)
+        sub.populate(unicodes=codepoints)
+        sub.subset(font)
+        path = out / f"{family}-{wght}.ttf"
+        font.save(path)
+        print(f"{path.name}：{path.stat().st_size / 1e6:.2f} MB")
+
+
 def ksx1001_hangul() -> set[str]:
     """KS X 1001 第 1–12 區（符號、韓文相容字母）＋第 16–40 區（韓文音節 2,350 字），以 EUC-KR 解碼。"""
     out = set()
@@ -204,6 +236,7 @@ def main() -> None:
     subset_primary(src, out, cache, KR_WEIGHTS, ksx1001_hangul() | used_chars_ko(root), ranges)
     instance_only(src, out, cache, TH_WEIGHTS)
     instance_only(src, out, cache, AR_WEIGHTS)
+    latin_subset(src, out, cache)
 
 
 def instance_only(src, out, cache, weights) -> None:
