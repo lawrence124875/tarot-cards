@@ -27,7 +27,7 @@ import 'package:tarot_cards/l10n/l10n.dart';
 import 'package:tarot_cards/reading/card_detail_page.dart';
 import 'package:tarot_cards/reading/reading_page.dart';
 
-const _codes = ['en', 'zh-Hant', 'zh-Hans', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar'];
+const _codes = ['en', 'zh-Hant', 'zh-Hans', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar', 'de', 'fr', 'it', 'tr', 'pl'];
 
 Future<void> _loadFonts() async {
   final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;

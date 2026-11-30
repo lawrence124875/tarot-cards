@@ -212,7 +212,7 @@ class AssetNumerologySource implements NumerologySource {
   final AssetBundle _bundle;
   final Map<String, Object?> _cache = {};
 
-  static const contentFolders = {'zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar'};
+  static const contentFolders = {'zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar', 'de', 'fr', 'it', 'tr', 'pl'};
 
   static String folderFor(String contentFolder) => contentFolders.contains(contentFolder) ? contentFolder : 'en';
 
