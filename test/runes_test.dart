@@ -81,7 +81,7 @@ void main() {
     expect(ja[11]!.reversedMeaning, '');
     final zh = await AssetRuneSource(folder: () => 'zh-Hant', bundle: bundle).runes();
     expect(zh[1]!.name, '菲胡');
-    expect(AssetRuneSource.folderFor('fr'), 'en');
+    expect(AssetRuneSource.folderFor('nl'), 'en');
   });
 
   test('盧恩日記：類型、關鍵符文、存取還原、數量不符略過', () {

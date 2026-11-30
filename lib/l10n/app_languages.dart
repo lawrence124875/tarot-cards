@@ -117,21 +117,21 @@ class AppLanguages {
     contentReady: true,
   );
 
-  /// 0.6.0 新增歐洲五語（2026-11-21）：內容翻完前 contentReady 為 false（使用者看不到）。
+  /// 0.6.0 新增歐洲五語（2026-11-21）：2026-11-30 內容翻完，開放。
   /// 德文：稱 du。
-  static const de = AppLanguage(code: 'de', locale: Locale('de'), contentFolder: 'de', contentReady: false);
+  static const de = AppLanguage(code: 'de', locale: Locale('de'), contentFolder: 'de', contentReady: true);
 
   /// 法文：稱 tu（法國標準法文）。
-  static const fr = AppLanguage(code: 'fr', locale: Locale('fr'), contentFolder: 'fr', contentReady: false);
+  static const fr = AppLanguage(code: 'fr', locale: Locale('fr'), contentFolder: 'fr', contentReady: true);
 
   /// 義大利文：稱 tu。
-  static const it = AppLanguage(code: 'it', locale: Locale('it'), contentFolder: 'it', contentReady: false);
+  static const it = AppLanguage(code: 'it', locale: Locale('it'), contentFolder: 'it', contentReady: true);
 
   /// 土耳其文：稱 sen。大小寫轉換注意 İ／ı，不要對內容文字用不帶語系的 toUpperCase。
-  static const tr = AppLanguage(code: 'tr', locale: Locale('tr'), contentFolder: 'tr', contentReady: false);
+  static const tr = AppLanguage(code: 'tr', locale: Locale('tr'), contentFolder: 'tr', contentReady: true);
 
   /// 波蘭文：稱 ty。
-  static const pl = AppLanguage(code: 'pl', locale: Locale('pl'), contentFolder: 'pl', contentReady: false);
+  static const pl = AppLanguage(code: 'pl', locale: Locale('pl'), contentFolder: 'pl', contentReady: true);
 
   /// 已有介面翻譯（ARB）的語言。順序無意義。
   static const all = [zhHant, en, zhHans, ja, ko, vi, es, pt, id, th, ar, de, fr, it, tr, pl];

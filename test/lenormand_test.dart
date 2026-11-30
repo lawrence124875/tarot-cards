@@ -59,7 +59,7 @@ void main() {
     for (final f in ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'es', 'pt-BR', 'id', 'th', 'ar']) {
       expect(AssetLenormandSource.folderFor(f), f, reason: f);
     }
-    expect(AssetLenormandSource.folderFor('fr'), 'en');
+    expect(AssetLenormandSource.folderFor('nl'), 'en');
   });
 
   test('讀內容：日文退回英文；缺欄位給預設值', () async {

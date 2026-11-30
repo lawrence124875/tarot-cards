@@ -128,7 +128,7 @@ class AssetLenormandSource implements LenormandSource {
   final AssetBundle _bundle;
   final Map<String, Object?> _cache = {};
 
-  static const contentFolders = {'zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar'};
+  static const contentFolders = {'zh-Hant', 'zh-Hans', 'en', 'ja', 'ko', 'vi', 'id', 'es', 'pt-BR', 'th', 'ar', 'de', 'fr', 'it', 'tr', 'pl'};
 
   /// 語言資料夾 → 雷諾曼內容資料夾（11 語各有資料夾；未知語言用英文，讀不到時也退英文）。
   static String folderFor(String contentFolder) => contentFolders.contains(contentFolder) ? contentFolder : 'en';
