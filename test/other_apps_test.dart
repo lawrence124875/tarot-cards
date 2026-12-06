@@ -5,11 +5,12 @@ import 'package:tarot_cards/l10n/l10n.dart';
 
 import 'helpers.dart';
 
-/// 設定頁「LC Lab 其他 App」：兩列、Play 連結、11 語都有名稱與說明、圖示缺檔不壞。
+/// 設定頁「LC Lab 其他 App」：三列、Play 連結、11 語都有名稱與說明、圖示缺檔不壞。
 void main() {
   test('連結為 Play 商店頁、不帶追蹤參數', () {
     expect(otherApps.map((a) => a.url), [
       'https://play.google.com/store/apps/details?id=com.lclab.qiangua',
+      'https://play.google.com/store/apps/details?id=com.lclab.qimen',
       'https://play.google.com/store/apps/details?id=tw.bcc.englishapp',
     ]);
   });
@@ -29,7 +30,7 @@ void main() {
     for (final locale in [AppLanguages.zhHant.locale, AppLanguages.ar.locale]) {
       await tester.pumpWidget(testApp(testServices(), const Scaffold(body: OtherAppsSection()), locale: locale));
       await tester.pumpAndSettle();
-      expect(find.byType(ListTile), findsNWidgets(2));
+      expect(find.byType(ListTile), findsNWidgets(3));
       expect(tester.takeException(), isNull);
     }
   });
