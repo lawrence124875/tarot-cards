@@ -19,6 +19,7 @@ class OtherApp {
 
 final otherApps = [
   OtherApp(id: 'com.lclab.qiangua', name: (l) => l.otherAppQianguaName, desc: (l) => l.otherAppQianguaDesc),
+  OtherApp(id: 'com.lclab.qimen', name: (l) => l.otherAppQimenName, desc: (l) => l.otherAppQimenDesc),
   OtherApp(id: 'tw.bcc.englishapp', name: (l) => l.otherAppEnglishName, desc: (l) => l.otherAppEnglishDesc),
 ];
 
