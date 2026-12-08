@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../core/update/app_updater.dart';
+import '../core/widgets/home_widget_bridge.dart';
 import '../l10n/l10n.dart';
 import '../features/intro/onboarding_page.dart';
 import 'feature_registry.dart';
 import 'home_page.dart';
+import 'home_widget_sync.dart';
 import 'services.dart';
 import 'theme.dart';
 
@@ -22,6 +24,8 @@ class TarotApp extends StatefulWidget {
 class _TarotAppState extends State<TarotApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   StreamSubscription<String>? _taps;
+  StreamSubscription<String>? _widgetTaps;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void didChangeDependencies() {
@@ -30,8 +34,11 @@ class _TarotAppState extends State<TarotApp> {
     final services = AppServices.of(context);
     final reminders = services.reminders;
     _taps = reminders.taps.listen(_open);
+    // 桌面小工具：點了開對應頁面；回到 App 時更新小工具（換日、換語言、流日往後補）。
+    _widgetTaps = HomeWidgetBridge.taps.listen(_open);
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(syncHomeWidgets(services)));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final p = reminders.takeLaunchPayload();
+      final p = reminders.takeLaunchPayload() ?? await HomeWidgetBridge.takeLaunchPayload();
       if (p != null) {
         _open(p);
         return;
@@ -85,6 +92,8 @@ class _TarotAppState extends State<TarotApp> {
   @override
   void dispose() {
     _taps?.cancel();
+    _widgetTaps?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 

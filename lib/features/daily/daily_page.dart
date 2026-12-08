@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/daily_reminder_sync.dart';
+import '../../app/home_widget_sync.dart';
 import '../../app/services.dart';
 import '../../core/reminders/reminder_service.dart';
 import '../../app/theme.dart';
@@ -56,6 +57,7 @@ class _DailyPageState extends State<DailyPage> {
     HapticFeedback.lightImpact();
     final c = await _s.daily.drawToday(DateTime.now(), _s.random, reversals: _s.settings.reversals);
     if (_s.settings.dailyReminder) unawaited(syncDailyReminder(_s)); // 今天已抽：今天的提醒不發
+    unawaited(syncHomeWidgets(_s)); // 桌面小工具換成今天的牌
     final content = await _s.content.card(c.cardId);
     if (!mounted) return;
     setState(() {
