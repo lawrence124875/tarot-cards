@@ -26,7 +26,7 @@ ls "$ICONSET"/*.png >/dev/null
 $PB -c "Delete :CFBundleLocalizations" "$PLIST" 2>/dev/null || true
 $PB -c "Add :CFBundleLocalizations array" "$PLIST"
 i=0
-for lang in zh-Hant zh-Hans en ja ko vi es pt-BR id th ar; do
+for lang in zh-Hant zh-Hans en ja ko vi es pt-BR id th ar de fr it tr pl; do
   $PB -c "Add :CFBundleLocalizations:$i string $lang" "$PLIST"; i=$((i + 1))
 done
 
@@ -57,4 +57,20 @@ if [ -f "$APPDELEGATE" ] && ! grep -q UNUserNotificationCenter "$APPDELEGATE"; t
   grep -q 'UNUserNotificationCenter.current().delegate = self' "$APPDELEGATE"
 fi
 
-echo "iOS 設定完成：com.lclab.tarot、App 圖示、11 種介面語言、AdMob ${ADMOB_IOS_APP_ID:+正式}${ADMOB_IOS_APP_ID:-測試} App ID、背景播放"
+# 桌面小工具（WidgetKit 擴充＋App Group；ios_extra/，做法同奇門羅盤）。App Group 名稱由側載工具決定，
+# App 與小工具都從 embedded.mobileprovision 讀（TarotGroup.swift）。
+cp ios_extra/Runner/* ios/Runner/
+cp ios_extra/TarotWidget/TarotGroup.swift ios/Runner/
+rm -rf ios/TarotWidget && cp -R ios_extra/TarotWidget ios/TarotWidget
+gem list -i xcodeproj >/dev/null || gem install --user-install xcodeproj
+ruby scripts/ios_add_widget.rb
+perl -0pi -e 's/^([ \t]*)(GeneratedPluginRegistrant\.register\(with: ([\w.]+)\))/$1$2\n$1TarotWidgetChannel.register($3.registrar(forPlugin: "TarotWidgets"))/m' "$APPDELEGATE"
+grep -q 'TarotWidgetChannel.register' "$APPDELEGATE"
+# 小工具點擊網址 tarot://（home_widget 接收）
+if ! $PB -c "Print :CFBundleURLTypes" "$PLIST" >/dev/null 2>&1; then
+  $PB -c "Add :CFBundleURLTypes array" "$PLIST"
+fi
+n=$($PB -c "Print :CFBundleURLTypes" "$PLIST" | grep -c '^    Dict' || true)
+$PB -c "Add :CFBundleURLTypes:$n dict" -c "Add :CFBundleURLTypes:$n:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:$n:CFBundleURLSchemes:0 string tarot" "$PLIST"
+
+echo "iOS 設定完成：com.lclab.tarot、App 圖示、16 種介面語言、桌面小工具、AdMob ${ADMOB_IOS_APP_ID:+正式}${ADMOB_IOS_APP_ID:-測試} App ID、背景播放"
