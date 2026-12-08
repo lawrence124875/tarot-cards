@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../core/daily/daily_card.dart';
 import '../core/numerology/numerology.dart';
@@ -38,6 +39,15 @@ Future<Map<String, Object?>> homeWidgetData(Services s, {DateTime? now}) async {
     data['daily_art'] = deck?.artPath(c.cardId) ?? '';
     data['daily_reversed'] = c.reversed;
   }
+  // iOS 小工具讀不到 Flutter 資產：送牌圖位元組（原生端縮小存進 App Group；空的表示刪掉）
+  if (HomeWidgetBridge.wantsImages) {
+    final back = deck?.backAsset;
+    if (back != _sentBack) {
+      data['daily_back_img'] = await _assetBytes(back);
+      _sentBack = back;
+    }
+    data['daily_art_img'] = c == null ? Uint8List(0) : (await s.decks.cardArtBytes(deck, c.cardId) ?? Uint8List(0));
+  }
   final numOn = activeFeatures(s.flags).any((f) => f.id == numerologyFeature.id);
   final birth = numOn ? await s.birthdays.load() : null;
   if (birth != null) {
@@ -52,6 +62,18 @@ Future<Map<String, Object?>> homeWidgetData(Services s, {DateTime? now}) async {
     data['num_days'] = rows.join('\n');
   }
   return data;
+}
+
+String? _sentBack;
+
+Future<Uint8List> _assetBytes(String? path) async {
+  if (path == null) return Uint8List(0);
+  try {
+    final d = await rootBundle.load(path);
+    return d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
+  } catch (_) {
+    return Uint8List(0);
+  }
 }
 
 /// 把最新內容送給桌面小工具（只在 Android；失敗不影響 App）。
