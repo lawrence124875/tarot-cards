@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'app/app.dart';
 import 'app/daily_reminder_sync.dart';
 import 'app/feature_registry.dart';
+import 'app/home_widget_sync.dart';
 import 'app/services.dart';
 import 'app/theme.dart';
 import 'core/audio/just_audio_playback.dart';
@@ -17,6 +18,7 @@ import 'core/monetization/free_limits.dart';
 import 'core/revenuecat/revenuecat_premium.dart';
 import 'core/telemetry/analytics_listener.dart';
 import 'core/telemetry/usage_sharing.dart';
+import 'core/widgets/home_widget_bridge.dart';
 import 'l10n/l10n.dart';
 
 Future<void> main() async {
@@ -65,8 +67,13 @@ Future<void> main() async {
   // 今日一張的提醒只排 14 天；每次開啟 App 往後補排。
   // 啟動時不請求通知權限（英文 App v9～10 在啟動時請求造成當機）；第一次抽牌或打開提醒開關時才請求，拒絕就顯示關閉。
   if (services.settings.dailyReminder) unawaited(syncDailyReminder(services, askPermission: false));
+  // 桌面小工具（Android）：啟動、換牌面組、改生日時更新內容。
+  HomeWidgetBridge.init();
+  unawaited(syncHomeWidgets(services));
+  services.deck.addListener(() => unawaited(syncHomeWidgets(services)));
   // 生日改了：提醒內文的流日跟著重排（不請求權限）。
   services.birthdays.birthday.addListener(() {
+    unawaited(syncHomeWidgets(services));
     if (services.settings.dailyReminder) {
       unawaited(syncDailyReminder(services, askPermission: false, offOnDenied: false));
     }

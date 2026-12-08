@@ -216,6 +216,9 @@ else
   echo "::error::無邊框設定失敗"; exit 1
 fi
 
+# 桌面小工具（今日一張、今日流日；MainActivity 通道設定好之後）
+bash scripts/patch_widgets.sh
+
 # 桌面圖示：覆蓋 flutter create 的預設圖示，含 Android 8+ 自適應圖示
 cp -r branding/android/res/. android/app/src/main/res/
 echo "已套用桌面圖示"
