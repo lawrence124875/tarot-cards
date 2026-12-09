@@ -40,9 +40,16 @@ private func image(_ name: String) -> UIImage? {
 
 /// 讀不到 App 寫入的資料時顯示（方便側載測試時找原因）：小工具看得到的群組。
 struct Diagnose: View {
+  private var info: String {
+    var groups = "(no provision)"
+    if let raw = TarotGroup.raw { groups = raw.isEmpty ? "(no groups)" : raw.joined(separator: ", ") }
+    let app: String = UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-"
+    return "⚠︎ " + groups + " | app: " + app
+  }
+
   var body: some View {
     if store?.string(forKey: "daily_title") == nil {
-      Text("⚠︎ " + (TarotGroup.raw.map { $0.isEmpty ? "(no groups)" : $0.joined(separator: ", ") } ?? "(no provision)") + " | app: " + (UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-")).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
+      Text(info).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
     }
   }
 }
