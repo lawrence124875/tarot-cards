@@ -38,6 +38,8 @@ class _TarotAppState extends State<TarotApp> {
     _widgetTaps = HomeWidgetBridge.taps.listen(_open);
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(syncHomeWidgets(services)));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // 第一個畫面出來後再同步一次小工具（iOS 啟動前那次可能還寫不進去）
+      unawaited(syncHomeWidgets(services));
       final p = reminders.takeLaunchPayload() ?? await HomeWidgetBridge.takeLaunchPayload();
       if (p != null) {
         _open(p);
