@@ -37,8 +37,6 @@ private func image(_ name: String) -> UIImage? {
   guard let url = TarotGroup.file(name, group: TarotGroup.readId) else { return nil }
   return UIImage(contentsOfFile: url.path)
 }
-  return UIImage(contentsOfFile: url.path)
-}
 
 /// 讀不到 App 寫入的資料時顯示（方便側載測試時找原因）：小工具看得到的群組。
 struct Diagnose: View {
