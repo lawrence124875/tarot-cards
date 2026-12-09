@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show ValueNotifier;
 import 'package:home_widget/home_widget.dart';
 
 /// 桌面小工具（今日一張、今日流日）與原生端的通道 com.lclab.tarot/widgets：
@@ -30,11 +31,19 @@ class HomeWidgetBridge {
   static const _base = 'group.com.lclab.tarot';
   static List<String>? _groups;
 
+  /// iOS 小工具診斷（只在自用全解鎖版的設定頁顯示）：簽章讀到的群組、寫入結果。
+  static final diagnostic = ValueNotifier<String>('');
+  static String _prov = '';
+
   /// iOS：App Group 名稱由側載工具決定（Impactor 會加帳號代碼），直接從 App 自己的
   /// embedded.mobileprovision 讀出簽章裡所有 group.com.lclab.tarot 開頭的群組；讀不到用原名。
   static List<String> _appGroups() => _groups ??= () {
         try {
           final f = File('${File(Platform.resolvedExecutable).parent.path}/embedded.mobileprovision');
+          if (!f.existsSync()) {
+            _prov = 'no provision';
+            return [_base];
+          }
           final text = latin1.decode(f.readAsBytesSync());
           final m = RegExp(r'<key>com\.apple\.security\.application-groups</key>\s*<array>(.*?)</array>', dotAll: true)
               .firstMatch(text);
@@ -42,8 +51,11 @@ class HomeWidgetBridge {
             for (final g in RegExp(r'<string>([^<]+)</string>').allMatches(m?.group(1) ?? ''))
               if (g.group(1)! == _base || g.group(1)!.startsWith('$_base.')) g.group(1)!,
           ]..sort((a, b) => a.length.compareTo(b.length));
+          _prov = 'raw: ${m?.group(1)?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? 'none'}';
           if (all.isNotEmpty) return all;
-        } catch (_) {}
+        } catch (e) {
+          _prov = 'err $e';
+        }
         return [_base];
       }();
 
@@ -75,18 +87,29 @@ class HomeWidgetBridge {
       final v = e.value;
       out[e.key] = v is Uint8List ? await _png(v) : v;
     }
-    final groups = _appGroups();
-    out['app_groups'] = groups.join(',');
+    // 簽章裡的群組＋原名都寫（小工具讀得到哪個就用哪個）
+    final groups = {..._appGroups(), _base}.toList();
+    final report = <String>[];
     for (final g in groups) {
+      var ok = 0;
+      String? err;
       try {
         await HomeWidget.setAppGroupId(g);
+        await HomeWidget.saveWidgetData<String>('app_groups', '${groups.join(',')} | $_prov');
         for (final e in out.entries) {
-          await HomeWidget.saveWidgetData<Object>(e.key, e.value);
+          try {
+            await HomeWidget.saveWidgetData<Object>(e.key, e.value);
+            ok++;
+          } catch (x) {
+            err ??= '${e.key}: $x';
+          }
         }
-      } catch (e) {
-        debugPrint('小工具寫入 $g 失敗（$e）');
+      } catch (x) {
+        err ??= '$x';
       }
+      report.add('$g ok=$ok/${out.length}${err == null ? '' : ' err=$err'}');
     }
+    diagnostic.value = '${report.join('\n')}\n$_prov';
     _group = null;
     await _ensureGroup();
     for (final kind in ['TarotDaily', 'TarotNumday']) {

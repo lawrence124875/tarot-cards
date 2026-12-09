@@ -42,7 +42,7 @@ private func image(_ name: String) -> UIImage? {
 struct Diagnose: View {
   var body: some View {
     if store?.string(forKey: "daily_title") == nil {
-      Text("⚠︎ " + TarotGroup.all.joined(separator: ", ") + " | app: " + (UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-")).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
+      Text("⚠︎ " + (TarotGroup.raw.map { $0.isEmpty ? "(no groups)" : $0.joined(separator: ", ") } ?? "(no provision)") + " | app: " + (UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-")).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
     }
   }
 }

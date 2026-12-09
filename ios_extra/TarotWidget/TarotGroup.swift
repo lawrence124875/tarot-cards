@@ -6,8 +6,8 @@ import Foundation
 enum TarotGroup {
   static let base = "group.com.lclab.tarot"
 
-  /// 自己簽章裡所有 group.com.lclab.tarot 開頭的 App Group（側載工具可能加帳號代碼，也可能 App 與小工具各有一個）。
-  static let all: [String] = {
+  /// 簽章（embedded.mobileprovision）裡的全部 App Group；nil＝讀不到簽章。
+  static let raw: [String]? = {
     guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
           let data = try? Data(contentsOf: url),
           let text = String(data: data, encoding: .isoLatin1),
@@ -15,10 +15,14 @@ enum TarotGroup {
           let end = text.range(of: "</plist>", range: start.upperBound..<text.endIndex),
           let plistData = String(text[start.lowerBound..<end.upperBound]).data(using: .isoLatin1),
           let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
-          let ent = plist["Entitlements"] as? [String: Any],
-          let groups = ent["com.apple.security.application-groups"] as? [String]
-    else { return [base] }
-    let mine = groups.filter { $0 == base || $0.hasPrefix(base + ".") }.sorted { $0.count < $1.count }
+          let ent = plist["Entitlements"] as? [String: Any]
+    else { return nil }
+    return ent["com.apple.security.application-groups"] as? [String] ?? []
+  }()
+
+  /// 自己簽章裡所有 group.com.lclab.tarot 開頭的 App Group（側載工具可能加帳號代碼，也可能 App 與小工具各有一個）。
+  static let all: [String] = {
+    let mine = (raw ?? []).filter { $0 == base || $0.hasPrefix(base + ".") }.sorted { $0.count < $1.count }
     return mine.isEmpty ? [base] : mine
   }()
 
