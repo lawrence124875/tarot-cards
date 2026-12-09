@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -25,16 +27,74 @@ class HomeWidgetBridge {
   /// iOS 小工具讀不到 Flutter 資產：牌圖位元組要一起送過去。
   static bool get wantsImages => _ios;
 
+  static const _base = 'group.com.lclab.tarot';
+  static List<String>? _groups;
+
+  /// iOS：App Group 名稱由側載工具決定（Impactor 會加帳號代碼），直接從 App 自己的
+  /// embedded.mobileprovision 讀出簽章裡所有 group.com.lclab.tarot 開頭的群組；讀不到用原名。
+  static List<String> _appGroups() => _groups ??= () {
+        try {
+          final f = File('${File(Platform.resolvedExecutable).parent.path}/embedded.mobileprovision');
+          final text = latin1.decode(f.readAsBytesSync());
+          final m = RegExp(r'<key>com\.apple\.security\.application-groups</key>\s*<array>(.*?)</array>', dotAll: true)
+              .firstMatch(text);
+          final all = [
+            for (final g in RegExp(r'<string>([^<]+)</string>').allMatches(m?.group(1) ?? ''))
+              if (g.group(1)! == _base || g.group(1)!.startsWith('$_base.')) g.group(1)!,
+          ]..sort((a, b) => a.length.compareTo(b.length));
+          if (all.isNotEmpty) return all;
+        } catch (_) {}
+        return [_base];
+      }();
+
   static Future<void>? _group;
 
-  /// iOS：App Group 名稱由側載工具決定（加帳號代碼），向原生端問實際名稱再交給 home_widget。
+  /// 點小工具的網址由 home_widget 接收：先設定群組（App 用的那個：不是小工具專用的、最短的）。
   static Future<void> _ensureGroup() => _group ??= () async {
-        String? id;
-        try {
-          id = await _channel.invokeMethod<String>('groupId');
-        } catch (_) {}
-        await HomeWidget.setAppGroupId(id ?? 'group.com.lclab.tarot');
+        final all = _appGroups();
+        await HomeWidget.setAppGroupId(all.firstWhere((g) => !g.startsWith('$_base.TarotWidget'), orElse: () => all.first));
       }();
+
+  /// iOS 小工具讀不到 Flutter 資產：牌圖縮到 330 高的 PNG，用 home_widget 存成二進位資料。
+  static Future<Uint8List?> _png(Uint8List bytes) async {
+    if (bytes.isEmpty) return null;
+    try {
+      final codec = await ui.instantiateImageCodec(bytes, targetHeight: 330);
+      final img = (await codec.getNextFrame()).image;
+      final d = await img.toByteData(format: ui.ImageByteFormat.png);
+      return d?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// iOS：寫進簽章裡每一個群組（App 與小工具的群組名稱不一定相同；小工具會找有資料的那個），再重畫小工具。
+  static Future<void> _iosUpdate(Map<String, Object?> data) async {
+    final out = <String, Object?>{};
+    for (final e in data.entries) {
+      final v = e.value;
+      out[e.key] = v is Uint8List ? await _png(v) : v;
+    }
+    final groups = _appGroups();
+    out['app_groups'] = groups.join(',');
+    for (final g in groups) {
+      try {
+        await HomeWidget.setAppGroupId(g);
+        for (final e in out.entries) {
+          await HomeWidget.saveWidgetData<Object>(e.key, e.value);
+        }
+      } catch (e) {
+        debugPrint('小工具寫入 $g 失敗（$e）');
+      }
+    }
+    _group = null;
+    await _ensureGroup();
+    for (final kind in ['TarotDaily', 'TarotNumday']) {
+      try {
+        await HomeWidget.updateWidget(iOSName: kind);
+      } catch (_) {}
+    }
+  }
 
   static String? _payload(Uri? u) {
     final h = u?.host ?? '';
@@ -72,6 +132,7 @@ class HomeWidgetBridge {
   static Future<void> update(Map<String, Object?> data) async {
     if (!supported) return;
     try {
+      if (_ios) return await _iosUpdate(data);
       await _channel.invokeMethod<void>('update', data);
     } catch (e) {
       debugPrint('小工具更新失敗（$e）');

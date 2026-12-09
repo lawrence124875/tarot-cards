@@ -32,7 +32,11 @@ private func text(_ key: String, _ fallback: String = "") -> String {
 }
 
 private func image(_ name: String) -> UIImage? {
+  // App 用 home_widget 存成二進位 PNG（舊版存檔案，一併相容）
+  if let d = store?.data(forKey: name), let img = UIImage(data: d) { return img }
   guard let url = TarotGroup.file(name, group: TarotGroup.readId) else { return nil }
+  return UIImage(contentsOfFile: url.path)
+}
   return UIImage(contentsOfFile: url.path)
 }
 
@@ -40,7 +44,7 @@ private func image(_ name: String) -> UIImage? {
 struct Diagnose: View {
   var body: some View {
     if store?.string(forKey: "daily_title") == nil {
-      Text("⚠︎ " + TarotGroup.all.joined(separator: ", ")).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
+      Text("⚠︎ " + TarotGroup.all.joined(separator: ", ") + " | app: " + (UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-")).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
     }
   }
 }
