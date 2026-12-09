@@ -5,6 +5,7 @@ import '../../app/home_page.dart' show privacyPolicyUrl, termsOfServiceUrl;
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../core/deck/deck.dart';
+import '../../core/widgets/home_widget_bridge.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/premium/paywall_page.dart';
 import '../../shared/widgets/adaptive_layout.dart';
@@ -59,6 +60,12 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (context, _) => ListView(
           padding: readablePadding(context, top: 8, bottom: 40),
           children: [
+            // iOS 小工具診斷：只在自用全解鎖版（FORCE_PREMIUM）顯示
+            if (const bool.fromEnvironment('FORCE_PREMIUM'))
+              ValueListenableBuilder<String>(
+                valueListenable: HomeWidgetBridge.diagnostic,
+                builder: (context, d, _) => d.isEmpty ? const SizedBox.shrink() : SelectableText('小工具診斷：$d', style: const TextStyle(fontSize: 11)),
+              ),
             Text(l.settingsTheme, style: t.titleMedium),
             const SizedBox(height: 8),
             SegmentedButton<String>(

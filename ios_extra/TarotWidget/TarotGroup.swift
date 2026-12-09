@@ -6,7 +6,8 @@ import Foundation
 enum TarotGroup {
   static let base = "group.com.lclab.tarot"
 
-  static let id: String = {
+  /// 簽章（embedded.mobileprovision）裡的全部 App Group；nil＝讀不到簽章。
+  static let raw: [String]? = {
     guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
           let data = try? Data(contentsOf: url),
           let text = String(data: data, encoding: .isoLatin1),
@@ -14,16 +15,26 @@ enum TarotGroup {
           let end = text.range(of: "</plist>", range: start.upperBound..<text.endIndex),
           let plistData = String(text[start.lowerBound..<end.upperBound]).data(using: .isoLatin1),
           let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
-          let ent = plist["Entitlements"] as? [String: Any],
-          let groups = ent["com.apple.security.application-groups"] as? [String]
-    else { return base }
-    // 小工具另有 group.com.lclab.tarot.TarotWidget.<TeamID>；App 與小工具共有的是最短那個
-    let mine = groups.filter { $0 == base || $0.hasPrefix(base + ".") }
-      .filter { !$0.hasPrefix(base + ".TarotWidget") }
-    return mine.min(by: { $0.count < $1.count }) ?? base
+          let ent = plist["Entitlements"] as? [String: Any]
+    else { return nil }
+    return ent["com.apple.security.application-groups"] as? [String] ?? []
   }()
 
-  static func file(_ name: String) -> URL? {
-    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id)?.appendingPathComponent(name + ".png")
+  /// 自己簽章裡所有 group.com.lclab.tarot 開頭的 App Group（側載工具可能加帳號代碼，也可能 App 與小工具各有一個）。
+  static let all: [String] = {
+    let mine = (raw ?? []).filter { $0 == base || $0.hasPrefix(base + ".") }.sorted { $0.count < $1.count }
+    return mine.isEmpty ? [base] : mine
+  }()
+
+  /// App 端：預設寫入的那個（小工具專用的除外、最短的）。
+  static let id: String = all.first { !$0.hasPrefix(base + ".TarotWidget") } ?? all[0]
+
+  /// 小工具端：實際有資料的那個（App 會寫進自己簽章裡的每一個）。
+  static var readId: String {
+    all.first { UserDefaults(suiteName: $0)?.string(forKey: "daily_title") != nil } ?? id
+  }
+
+  static func file(_ name: String, group: String = id) -> URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent(name + ".png")
   }
 }

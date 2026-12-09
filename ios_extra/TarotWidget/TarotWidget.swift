@@ -24,7 +24,7 @@ private func midnight(after d: Date, plus days: Int = 1) -> Date {
     .addingTimeInterval(5)
 }
 
-private var store: UserDefaults? { UserDefaults(suiteName: TarotGroup.id) }
+private var store: UserDefaults? { UserDefaults(suiteName: TarotGroup.readId) }
 
 private func text(_ key: String, _ fallback: String = "") -> String {
   let s = store?.string(forKey: key) ?? ""
@@ -32,8 +32,26 @@ private func text(_ key: String, _ fallback: String = "") -> String {
 }
 
 private func image(_ name: String) -> UIImage? {
-  guard let url = TarotGroup.file(name) else { return nil }
+  // App 用 home_widget 存成二進位 PNG（舊版存檔案，一併相容）
+  if let d = store?.data(forKey: name), let img = UIImage(data: d) { return img }
+  guard let url = TarotGroup.file(name, group: TarotGroup.readId) else { return nil }
   return UIImage(contentsOfFile: url.path)
+}
+
+/// 讀不到 App 寫入的資料時顯示（方便側載測試時找原因）：小工具看得到的群組。
+struct Diagnose: View {
+  private var info: String {
+    var groups = "(no provision)"
+    if let raw = TarotGroup.raw { groups = raw.isEmpty ? "(no groups)" : raw.joined(separator: ", ") }
+    let app: String = UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-"
+    return "⚠︎ " + groups + " | app: " + app
+  }
+
+  var body: some View {
+    if store?.string(forKey: "daily_title") == nil {
+      Text(info).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
+    }
+  }
 }
 
 // MARK: 今日一張
@@ -91,6 +109,7 @@ struct DailyView: View {
         if e.drawn && !small && !text("daily_hint").isEmpty {
           Text(text("daily_hint")).font(.caption).foregroundColor(muted).lineLimit(4)
         }
+        Diagnose()
       }
       Spacer(minLength: 0)
     }
@@ -151,6 +170,7 @@ struct NumView: View {
           .font(.caption2).foregroundColor(gold).lineLimit(1)
         Text(e.num == nil ? text("num_prompt") : e.theme)
           .font(.system(size: 14)).foregroundColor(ink).lineLimit(4)
+        Diagnose()
       }
       Spacer(minLength: 0)
     }

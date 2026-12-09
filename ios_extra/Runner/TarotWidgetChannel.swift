@@ -12,16 +12,23 @@ enum TarotWidgetChannel {
       switch call.method {
       case "groupId":
         result(TarotGroup.id)
+      case "groups":
+        result(TarotGroup.all)
       case "update":
-        if let args = call.arguments as? [String: Any], let d = UserDefaults(suiteName: TarotGroup.id) {
-          for (k, v) in args {
-            if let b = v as? FlutterStandardTypedData {
-              saveImage(b.data, name: k)
-            } else if v is NSNull {
-              d.removeObject(forKey: k)
-            } else {
-              d.set(v, forKey: k)
+        // 寫進簽章裡每一個 App Group：側載工具給 App 與小工具的群組名稱不一定相同
+        if let args = call.arguments as? [String: Any] {
+          for g in TarotGroup.all {
+            guard let d = UserDefaults(suiteName: g) else { continue }
+            for (k, v) in args {
+              if let b = v as? FlutterStandardTypedData {
+                saveImage(b.data, name: k, group: g)
+              } else if v is NSNull {
+                d.removeObject(forKey: k)
+              } else {
+                d.set(v, forKey: k)
+              }
             }
+            d.set(TarotGroup.all.joined(separator: ","), forKey: "app_groups")
           }
           WidgetCenter.shared.reloadAllTimelines()
         }
@@ -32,8 +39,8 @@ enum TarotWidgetChannel {
     }
   }
 
-  private static func saveImage(_ data: Data, name: String) {
-    guard let url = TarotGroup.file(name) else { return }
+  private static func saveImage(_ data: Data, name: String, group: String) {
+    guard let url = TarotGroup.file(name, group: group) else { return }
     guard let img = UIImage(data: data), img.size.height > 0 else {
       try? FileManager.default.removeItem(at: url)
       return
