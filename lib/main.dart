@@ -14,7 +14,10 @@ import 'core/audio/just_audio_playback.dart';
 import 'core/admob/admob_ads.dart';
 import 'core/firebase/firebase_feedback.dart';
 import 'core/firebase/firebase_telemetry.dart';
+import 'core/monetization/cast_quota.dart';
 import 'core/monetization/free_limits.dart';
+import 'core/rating/play_review_requester.dart';
+import 'core/rating/review_prompt.dart';
 import 'core/revenuecat/revenuecat_premium.dart';
 import 'core/telemetry/analytics_listener.dart';
 import 'core/telemetry/usage_sharing.dart';
@@ -61,6 +64,12 @@ Future<void> main() async {
     feedback: telemetry.available ? const FirestoreFeedbackSender() : null,
   );
   AnalyticsListener(services.events, services.analytics); // 全 App 存活期間都在，不需 dispose
+  // App 內評分邀請：累積幾次正向操作、跨天後才請求，不打斷首次使用
+  ReviewPrompt(
+    events: services.events,
+    requester: const PlayReviewRequester(),
+    storage: FileQuotaStorage(fileName: 'review_prompt.json'),
+  );
   await services.reminders.init(); // 不拋例外；失敗時提醒功能停用
   await services.loadDeck(); // 也會讀取設定
   premium.isPremium.addListener(services.loadDeck); // 會員狀態改變時，會員牌面組跟著開放或收回
