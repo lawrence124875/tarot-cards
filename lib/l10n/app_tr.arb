@@ -497,5 +497,9 @@
   "numShortYear": "Yıl",
   "numBannerPrompt": "Bugünkü kişisel gününü görmek için doğum tarihini gir",
   "numReminderBody": "Kişisel gün {n}: {theme}. Bugünün kartını çevir ve nasıl bağlandıklarını gör.",
-  "numCrossFooter": "Bugünün kişisel günü: {n} · {theme}"
+  "numCrossFooter": "Bugünün kişisel günü: {n} · {theme}",
+  "onboardTrialTitle": "{days} gün ücretsiz dene",
+  "onboardUpgradeTitle": "Premium'a geç",
+  "onboardTrialBody": "İlk açılımın tamamlandı. Daha derine inmek ister misin? Premium ile ayrıca:",
+  "onboardSeePlans": "Premium planlarını gör"
 }

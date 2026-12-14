@@ -497,5 +497,9 @@
   "numShortYear": "ปี",
   "numBannerPrompt": "ใส่วันเกิดเพื่อดูเลขวันส่วนตัวของวันนี้",
   "numReminderBody": "วันนี้คือเลขวันส่วนตัว {n}: {theme} เปิดไพ่ของวันนี้แล้วดูว่าเชื่อมโยงกันอย่างไร",
-  "numCrossFooter": "เลขวันส่วนตัววันนี้: {n} · {theme}"
+  "numCrossFooter": "เลขวันส่วนตัววันนี้: {n} · {theme}",
+  "onboardTrialTitle": "ทดลองใช้ฟรี {days} วัน",
+  "onboardUpgradeTitle": "อัปเกรดเป็น Premium",
+  "onboardTrialBody": "คุณดูไพ่ครั้งแรกเสร็จแล้ว อยากเจาะลึกกว่านี้ไหม Premium ยังมี:",
+  "onboardSeePlans": "ดูแพ็กเกจ Premium"
 }
