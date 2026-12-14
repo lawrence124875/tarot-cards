@@ -497,5 +497,9 @@
   "numShortYear": "Ano",
   "numBannerPrompt": "Informe sua data de nascimento para ver seu dia pessoal de hoje",
   "numReminderBody": "Hoje é seu dia pessoal {n}: {theme}. Vire a carta de hoje e veja como ela se relaciona.",
-  "numCrossFooter": "Seu dia pessoal de hoje: {n} · {theme}"
+  "numCrossFooter": "Seu dia pessoal de hoje: {n} · {theme}",
+  "onboardTrialTitle": "Experimente grátis por {days} dias",
+  "onboardUpgradeTitle": "Assine o Premium",
+  "onboardTrialBody": "Sua primeira leitura está pronta. Quer ir mais fundo? O Premium também traz:",
+  "onboardSeePlans": "Ver planos Premium"
 }

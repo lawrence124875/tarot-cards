@@ -10,6 +10,7 @@ class FreeLimits {
     this.journalMax = 10,
     this.journalDays = 30,
     this.freeBreathMinutes = const {1, 2},
+    this.onboardTrial = true,
   });
 
   /// 每天免費抽牌次數（所有牌陣合計）。
@@ -27,12 +28,16 @@ class FreeLimits {
   /// 免費版可選的呼吸時長；其餘時長與雙耳節拍屬訂閱。
   final Set<int> freeBreathMinutes;
 
+  /// 第一次抽牌後回到首頁時，顯示一次新手免費試用面板（`tr_onboard_trial`：1＝開、0＝關）。
+  final bool onboardTrial;
+
   /// Remote Config 參數名稱與預設值（firebase_telemetry 設定預設值用）。
   static const remoteDefaults = <String, int>{
     'tr_free_casts_per_day': 2,
     'tr_free_rewarded_per_day': 2,
     'tr_free_journal_max': 10,
     'tr_free_journal_days': 30,
+    'tr_onboard_trial': 1,
   };
 
   /// 由遠端數值建立；讀不到或數值不合理就用預設。
@@ -48,6 +53,7 @@ class FreeLimits {
       rewardedPerDay: v('tr_free_rewarded_per_day'),
       journalMax: v('tr_free_journal_max', min: 1),
       journalDays: v('tr_free_journal_days', min: 1, max: 3650),
+      onboardTrial: v('tr_onboard_trial', max: 1) == 1,
     );
   }
 }

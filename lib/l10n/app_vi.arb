@@ -497,5 +497,9 @@
   "numShortYear": "Năm",
   "numBannerPrompt": "Nhập ngày sinh để xem ngày cá nhân hôm nay",
   "numReminderBody": "Hôm nay là ngày cá nhân {n}: {theme}. Lật lá bài hôm nay và xem chúng liên hệ thế nào.",
-  "numCrossFooter": "Ngày cá nhân hôm nay: {n} · {theme}"
+  "numCrossFooter": "Ngày cá nhân hôm nay: {n} · {theme}",
+  "onboardTrialTitle": "Dùng thử miễn phí {days} ngày",
+  "onboardUpgradeTitle": "Nâng cấp Premium",
+  "onboardTrialBody": "Bạn đã hoàn thành lần trải bài đầu tiên. Muốn đi sâu hơn? Premium còn có:",
+  "onboardSeePlans": "Xem các gói Premium"
 }

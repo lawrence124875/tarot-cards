@@ -497,5 +497,9 @@
   "numShortYear": "Anno",
   "numBannerPrompt": "Inserisci la data di nascita per vedere il giorno personale di oggi",
   "numReminderBody": "Giorno personale {n}: {theme}. Gira la carta di oggi e scopri come si collegano.",
-  "numCrossFooter": "Giorno personale di oggi: {n} · {theme}"
+  "numCrossFooter": "Giorno personale di oggi: {n} · {theme}",
+  "onboardTrialTitle": "Provalo gratis per {days} giorni",
+  "onboardUpgradeTitle": "Passa a Premium",
+  "onboardTrialBody": "La tua prima lettura è fatta. Vuoi andare più a fondo? Con Premium hai anche:",
+  "onboardSeePlans": "Vedi i piani Premium"
 }

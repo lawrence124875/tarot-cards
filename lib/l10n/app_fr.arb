@@ -497,5 +497,9 @@
   "numShortYear": "Année",
   "numBannerPrompt": "Saisis ta date de naissance pour voir ton jour personnel",
   "numReminderBody": "Jour personnel {n} : {theme}. Retourne la carte du jour et vois le lien.",
-  "numCrossFooter": "Jour personnel d’aujourd’hui : {n} · {theme}"
+  "numCrossFooter": "Jour personnel d’aujourd’hui : {n} · {theme}",
+  "onboardTrialTitle": "Essaie gratuitement pendant {days} jours",
+  "onboardUpgradeTitle": "Passer à Premium",
+  "onboardTrialBody": "Ton premier tirage est terminé. Envie d’aller plus loin ? Premium t’offre aussi :",
+  "onboardSeePlans": "Voir les offres Premium"
 }

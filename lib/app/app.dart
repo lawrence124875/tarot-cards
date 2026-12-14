@@ -125,6 +125,7 @@ class _TarotAppState extends State<TarotApp> {
   Widget _app(String themeMode) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      navigatorObservers: [homeRouteObserver],
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       // 介面語言（HANDOFF §16）：只開放內容已完整翻譯的語言（AppLanguages.enabled），

@@ -497,5 +497,9 @@
   "numShortYear": "イヤー",
   "numBannerPrompt": "生年月日を入力して今日のパーソナルデイを見る",
   "numReminderBody": "今日はパーソナルデイ {n}：{theme}。今日のカードをめくって、つながりを見てみましょう。",
-  "numCrossFooter": "今日のパーソナルデイ：{n}・{theme}"
+  "numCrossFooter": "今日のパーソナルデイ：{n}・{theme}",
+  "onboardTrialTitle": "{days} 日間 無料でお試し",
+  "onboardUpgradeTitle": "タロット会員になる",
+  "onboardTrialBody": "はじめての占いが終わりました。もっと深く読み解きたいときは、会員ならこんなことも：",
+  "onboardSeePlans": "会員プランを見る"
 }

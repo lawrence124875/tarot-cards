@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../features/daily/daily_page.dart';
@@ -6,6 +8,7 @@ import '../features/intro/onboarding_page.dart';
 import '../features/journal/journal_feature.dart';
 import '../features/learn/learn_feature.dart';
 import '../l10n/l10n.dart';
+import '../shared/premium/onboard_trial_sheet.dart';
 import '../shared/widgets/adaptive_layout.dart';
 import 'feature_registry.dart';
 import 'home_tabs.dart';
@@ -18,6 +21,9 @@ import 'services.dart';
 /// 看不見的分頁不載入廣告（§4 H）。
 /// 新手引導選完的起點，交給首頁帶過去（學習→切到學習分頁；每日→今日一張；問一件事→抽牌）。
 final homeStartRequest = ValueNotifier<StartChoice?>(null);
+
+/// 掛在 MaterialApp 上：首頁知道上層頁面（抽牌、解讀…）何時關掉、自己回到最上層。
+final homeRouteObserver = RouteObserver<ModalRoute<void>>();
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -36,7 +42,7 @@ class _Tab {
   final WidgetBuilder build;
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with RouteAware {
   int _index = 0;
 
   /// 從今日一張回來時加一，讓「今日」分頁重建、重新讀取今天抽的牌。
@@ -49,10 +55,23 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) homeRouteObserver.subscribe(this, route);
+  }
+
+  @override
   void dispose() {
+    homeRouteObserver.unsubscribe(this);
     homeStartRequest.removeListener(_onStart);
     super.dispose();
   }
+
+  /// 上層頁面關掉、回到首頁：第一次抽牌後在這裡顯示一次新手免費試用面板
+  /// （等解讀頁關掉才出現，不會疊在插頁廣告或解讀上）。
+  @override
+  void didPopNext() => unawaited(maybeShowOnboardTrial(context));
 
   Future<void> _onStart() async {
     final choice = homeStartRequest.value;

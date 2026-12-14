@@ -497,5 +497,9 @@
   "numShortYear": "Tahun",
   "numBannerPrompt": "Masukkan tanggal lahir untuk melihat hari pribadimu hari ini",
   "numReminderBody": "Hari ini hari pribadi {n}: {theme}. Buka kartu hari ini dan lihat kaitannya.",
-  "numCrossFooter": "Hari pribadi hari ini: {n} · {theme}"
+  "numCrossFooter": "Hari pribadi hari ini: {n} · {theme}",
+  "onboardTrialTitle": "Coba gratis {days} hari",
+  "onboardUpgradeTitle": "Upgrade ke Premium",
+  "onboardTrialBody": "Bacaan pertamamu sudah selesai. Ingin lebih dalam? Premium juga memberimu:",
+  "onboardSeePlans": "Lihat paket Premium"
 }

@@ -1185,5 +1185,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "onboardTrialTitle": "免費試用 {days} 天",
+  "@onboardTrialTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardUpgradeTitle": "升級會員",
+  "onboardTrialBody": "第一次占卜完成了。想看得更深，會員還能：",
+  "onboardSeePlans": "看看會員方案"
 }

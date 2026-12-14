@@ -497,5 +497,9 @@
   "numShortYear": "流年",
   "numBannerPrompt": "输入生日看今日流日",
   "numReminderBody": "今天是流日 {n}：{theme}。翻开今天的牌，看看它怎么呼应。",
-  "numCrossFooter": "今天的流日提醒：流日 {n}・{theme}"
+  "numCrossFooter": "今天的流日提醒：流日 {n}・{theme}",
+  "onboardTrialTitle": "免费试用 {days} 天",
+  "onboardUpgradeTitle": "升级会员",
+  "onboardTrialBody": "第一次占卜完成了。想看得更深，会员还能：",
+  "onboardSeePlans": "看看会员方案"
 }

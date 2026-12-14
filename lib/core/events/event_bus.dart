@@ -125,6 +125,23 @@ class PaywallShown extends AppEvent {
   final String source;
 }
 
+/// 新手免費試用面板顯示（第一次抽牌後回到首頁，一生一次；trial：商店有沒有給試用天數）。
+class OnboardTrialShown extends AppEvent {
+  const OnboardTrialShown({required this.trial});
+
+  final bool trial;
+}
+
+/// 新手免費試用面板按了主要按鈕（接著開訂閱頁，來源 onboard_trial）。
+class OnboardTrialTapped extends AppEvent {
+  const OnboardTrialTapped();
+}
+
+/// 新手免費試用面板按「先不要」或滑掉關閉。
+class OnboardTrialDismissed extends AppEvent {
+  const OnboardTrialDismissed();
+}
+
 /// 開始免費試用（購買了帶試用優惠的方案）。
 class TrialStarted extends AppEvent {
   const TrialStarted({required this.period});

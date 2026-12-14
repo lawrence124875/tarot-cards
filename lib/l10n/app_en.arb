@@ -497,5 +497,9 @@
   "numShortYear": "Year",
   "numBannerPrompt": "Enter your birth date to see today's personal day",
   "numReminderBody": "Personal day {n}: {theme}. Turn over today's card and see how it connects.",
-  "numCrossFooter": "Today's personal day: {n} · {theme}"
+  "numCrossFooter": "Today's personal day: {n} · {theme}",
+  "onboardTrialTitle": "Try it free for {days} days",
+  "onboardUpgradeTitle": "Upgrade to Premium",
+  "onboardTrialBody": "Your first reading is done. Want to go deeper? Premium also gives you:",
+  "onboardSeePlans": "See Premium plans"
 }

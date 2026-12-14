@@ -27,6 +27,7 @@ import '../core/monetization/ad_service.dart';
 import '../core/monetization/cast_quota.dart';
 import '../core/monetization/free_limits.dart';
 import '../core/monetization/free_trials.dart';
+import '../core/monetization/onboard_trial.dart';
 import '../core/monetization/premium_service.dart';
 import '../core/journal/journal_store.dart';
 import '../core/reminders/local_notification_reminders.dart';
@@ -71,7 +72,9 @@ class Services {
     this.crossIntro,
     this.tripleIntro,
     FreeTrials? trials,
-  })  : birthdays = birthdays ?? BirthdayStore(store: MemoryKeyValue()),
+    KeyValueFile? onboardTrialStore,
+  })  : onboardTrial = OnboardTrialOffer(events: events, store: onboardTrialStore),
+        birthdays = birthdays ?? BirthdayStore(store: MemoryKeyValue()),
         trials = trials ?? (FreeTrials(store: MemoryKeyValue())..load()),
         settings = settings ?? AppSettings(store: MemoryKeyValue()),
         daily = daily ?? DailyCardStore(store: MemoryKeyValue()),
@@ -130,6 +133,7 @@ class Services {
         birthdays: BirthdayStore(),
         crossIntro: FileIntroStore(name: 'cross_intro.json'),
         tripleIntro: FileIntroStore(name: 'triple_intro.json'),
+        onboardTrialStore: FileKeyValue('onboard_trial.json'),
       );
 
   final ContentSource content;
@@ -145,6 +149,9 @@ class Services {
 
   /// 使用者設定（牌面組、逆位、每日提醒）。
   final AppSettings settings;
+
+  /// 新手免費試用面板（第一次抽牌後回到首頁時顯示一次）。
+  final OnboardTrialOffer onboardTrial;
 
   /// 免費版交叉解讀的第一次完整體驗。
   final FreeTrials trials;

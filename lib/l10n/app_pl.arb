@@ -497,5 +497,9 @@
   "numShortYear": "Rok",
   "numBannerPrompt": "Wpisz datę urodzenia, aby zobaczyć dzisiejszy dzień osobisty",
   "numReminderBody": "Dzień osobisty {n}: {theme}. Odwróć dzisiejszą kartę i zobacz, jak się łączą.",
-  "numCrossFooter": "Dzisiejszy dzień osobisty: {n} · {theme}"
+  "numCrossFooter": "Dzisiejszy dzień osobisty: {n} · {theme}",
+  "onboardTrialTitle": "Wypróbuj za darmo przez {days} dni",
+  "onboardUpgradeTitle": "Przejdź na Premium",
+  "onboardTrialBody": "Twój pierwszy rozkład jest gotowy. Chcesz pójść głębiej? Premium daje Ci także:",
+  "onboardSeePlans": "Zobacz plany Premium"
 }

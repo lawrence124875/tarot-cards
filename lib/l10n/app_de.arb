@@ -497,5 +497,9 @@
   "numShortYear": "Jahr",
   "numBannerPrompt": "Gib dein Geburtsdatum ein, um deinen persönlichen Tag zu sehen",
   "numReminderBody": "Persönlicher Tag {n}: {theme}. Dreh die heutige Karte um und sieh, wie sie zusammenhängen.",
-  "numCrossFooter": "Persönlicher Tag heute: {n} · {theme}"
+  "numCrossFooter": "Persönlicher Tag heute: {n} · {theme}",
+  "onboardTrialTitle": "{days} Tage kostenlos testen",
+  "onboardUpgradeTitle": "Upgrade auf Premium",
+  "onboardTrialBody": "Deine erste Legung ist fertig. Möchtest du tiefer gehen? Mit Premium bekommst du außerdem:",
+  "onboardSeePlans": "Premium-Abos ansehen"
 }
