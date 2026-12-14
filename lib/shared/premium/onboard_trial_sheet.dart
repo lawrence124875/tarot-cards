@@ -16,9 +16,9 @@ Future<void> maybeShowOnboardTrial(BuildContext context) async {
   final s = AppServices.of(context);
   final offer = s.onboardTrial;
   if (!offer.pending || s.isPremium || !s.limits.onboardTrial || !s.premium.canPurchase) return;
-  bool onTop() => context.mounted && (ModalRoute.of(context)?.isCurrent ?? false);
   await Future<void>.delayed(const Duration(milliseconds: 450)); // 返回動畫結束後再出現
-  if (!onTop()) return; // 上面又開了別的頁面：下次回到首頁再說
+  // 上面又開了別的頁面：下次回到首頁再說
+  if (!context.mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
   // 試用天數由商店決定（不符資格的使用者沒有試用）；讀不到就用中性的「升級會員」。
   List<SubscriptionPlan> plans;
   try {
@@ -26,7 +26,7 @@ Future<void> maybeShowOnboardTrial(BuildContext context) async {
   } catch (_) {
     plans = const [];
   }
-  if (!onTop()) return;
+  if (!context.mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
   if (!await offer.take(premium: s.isPremium, enabled: s.limits.onboardTrial)) return;
   if (!context.mounted) return;
   final yearly = plans.where((p) => p.period == PlanPeriod.yearly).firstOrNull;
