@@ -86,6 +86,14 @@ if ! grep -q "flutterlocalnotifications" "$PROGUARD"; then
 -dontwarn com.google.gson.**
 RULES
 fi
+# Play「可能不會向所有使用者顯示無邊框畫面」：Play 靜態檢查找 EdgeToEdge.enable 的呼叫，
+# R8 若把 enableEdgeToEdge() 內聯進 MainActivity.onCreate，Play 就找不到，即使實際已啟用。
+if ! grep -q "androidx.activity.EdgeToEdge" "$PROGUARD"; then
+  cat >> "$PROGUARD" << 'RULES'
+-keep class androidx.activity.EdgeToEdge { *; }
+-keepclassmembers class **.MainActivity { void onCreate(android.os.Bundle); }
+RULES
+fi
 python3 - "$GRADLE" << 'PYEOF'
 import re, sys
 path = sys.argv[1]
