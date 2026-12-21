@@ -5,15 +5,15 @@
 /// 若在主控台設定值，請加上條件「App＝com.lclab.tarot」（之前註解寫「謙卦 App 條件」是複製錯誤）。
 class FreeLimits {
   const FreeLimits({
-    this.castsPerDay = 2,
-    this.rewardedPerDay = 2,
+    this.castsPerDay = 1,
+    this.rewardedPerDay = 1,
     this.journalMax = 10,
     this.journalDays = 30,
     this.freeBreathMinutes = const {1, 2},
     this.onboardTrial = true,
   });
 
-  /// 每天免費抽牌次數（所有牌陣合計）。
+  /// 每天免費抽牌次數（所有牌陣合計）。2026-12-21 Lawrence 改為 1（原 2），與謙卦相同；Remote Config 已同步發布。
   final int castsPerDay;
 
   /// 每天最多可用獎勵廣告換幾次額外抽牌。
@@ -33,8 +33,8 @@ class FreeLimits {
 
   /// Remote Config 參數名稱與預設值（firebase_telemetry 設定預設值用）。
   static const remoteDefaults = <String, int>{
-    'tr_free_casts_per_day': 2,
-    'tr_free_rewarded_per_day': 2,
+    'tr_free_casts_per_day': 1,
+    'tr_free_rewarded_per_day': 1,
     'tr_free_journal_max': 10,
     'tr_free_journal_days': 30,
     'tr_onboard_trial': 1,
