@@ -8,7 +8,7 @@ void main() {
   group('每日抽牌次數（HANDOFF H 第 1 點）', () {
     late DateTime now;
     late MemoryQuotaStorage storage;
-    CastQuota quota() => CastQuota(limits: const FreeLimits(), storage: storage, clock: () => now);
+    CastQuota quota() => CastQuota(limits: const FreeLimits(castsPerDay: 2, rewardedPerDay: 2), storage: storage, clock: () => now);
 
     setUp(() {
       now = DateTime(2026, 10, 28, 9);
@@ -79,16 +79,16 @@ void main() {
     });
   });
 
-  test('遠端數值：tr_ 開頭、預設 2／2；不合理的值退回預設；插頁頻率參數已移除', () {
+  test('遠端數值：tr_ 開頭、預設 1／1；不合理的值退回預設；插頁頻率參數已移除', () {
     for (final k in FreeLimits.remoteDefaults.keys) {
       expect(k, startsWith('tr_'));
     }
-    expect(FreeLimits.remoteDefaults['tr_free_casts_per_day'], 2);
-    expect(FreeLimits.remoteDefaults['tr_free_rewarded_per_day'], 2);
+    expect(FreeLimits.remoteDefaults['tr_free_casts_per_day'], 1);
+    expect(FreeLimits.remoteDefaults['tr_free_rewarded_per_day'], 1);
     expect(FreeLimits.remoteDefaults.keys.where((k) => k.contains('interstitial')), isEmpty);
     final l = FreeLimits.from((k, d) => k == 'tr_free_casts_per_day' ? 0 : (k == 'tr_free_journal_max' ? 20 : d));
-    expect(l.castsPerDay, 2); // 0 不合理
-    expect(l.rewardedPerDay, 2);
+    expect(l.castsPerDay, 1); // 0 不合理
+    expect(l.rewardedPerDay, 1);
     expect(l.journalMax, 20);
     expect(const FreeLimits().freeBreathMinutes, {1, 2});
   });
