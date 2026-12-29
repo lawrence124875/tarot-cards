@@ -1,20 +1,38 @@
-name: Build iOS (no codesign)
+name: Build iOS unsigned IPA
 
-# iOS 準備（HANDOFF §24）：驗證同一份程式能編出 iOS 版。不簽章、不產生可安裝檔，
-# 也不上傳任何東西；簽章與 TestFlight 要等 Apple 開發者帳號（年費 US$99）。
-# macOS 執行環境對公開 repo 免費。
+# iOS 自用版（tarot-content HANDOFF §3）：在本公開 repo 建置（macOS 免費，不吃私人 repo 額度），
+# 不簽章建置後打包「未簽章 IPA」，只發佈到私人 repo tarot-content 的 Release（tarot-ios-runN）。
+# ⚠️ 永久原則（Lawrence 2026-12-29）：IPA／APK／AAB 與解讀內容不可留在公開 repo——
+# 不用 upload-artifact、不發本 repo Release、不放進 cache、不印到紀錄。
+# 需要 Secret BUILDS_REPO_TOKEN（只授權 tarot-content 的 Contents 讀寫）。
 on:
   workflow_dispatch:
+    inputs:
+      force_premium:
+        description: '自用：填 true 視為會員（無廣告），留空為一般版'
+        required: false
+        default: 'true'
+
+# 本 repo 的內建權杖只給讀取，流程無法在公開 repo 建立 Release。
+permissions:
+  contents: read
 
 concurrency:
   group: ios-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+
+      # 先確認權杖已設定，沒設就停在這裡（不浪費時間，也不會產出任何檔案）。
+      - name: 檢查權杖
+        env:
+          HAS_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN != '' }}
+        run: |
+          [ "$HAS_TOKEN" = "true" ] || { echo "::error::尚未設定 Secret BUILDS_REPO_TOKEN（步驟見 tarot-content HANDOFF §3）"; exit 1; }
 
       # 解讀內容與牌面圖放在私人 repo；只取需要的資料夾（不抓 images/raw 原圖）。
       - name: 取得私人內容（tarot-content）
@@ -23,6 +41,7 @@ jobs:
           repository: lawrence124875/tarot-content
           token: ${{ secrets.BUILDS_REPO_TOKEN }}
           path: _content
+          persist-credentials: false
           sparse-checkout: |
             zh-Hant
             en
@@ -35,13 +54,17 @@ jobs:
             id
             th
             ar
+            de
+            fr
+            it
+            tr
+            pl
             decks
             lenormand
             runes
             numerology
             cross
             branding
-            store/release-notes
 
       # macOS 系統 Python 不允許直接 pip 安裝（字型子集要 fontTools）
       - uses: actions/setup-python@v5
@@ -52,6 +75,10 @@ jobs:
         with:
           channel: 'stable'
           cache: true
+
+      # 交叉解讀五級分數：預設表＋overrides 合併成 scores.json（輸出含內容細節，不印到公開紀錄）。
+      - name: 合併五級分數（overrides）
+        run: python3 _content/cross/src/make_scores.py > /tmp/scores.log 2>&1 || { echo "::error::五級分數合併失敗，請在 tarot-content 檢查 cross/overrides.csv"; exit 1; }
 
       - name: 匯入內容
         run: bash scripts/import_content.sh _content
@@ -103,22 +130,41 @@ jobs:
 
       - name: 建置 iOS（release，不簽章）
         env:
+          FORCE_PREMIUM: ${{ inputs.force_premium }}
           REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_IOS_API_KEY }}
           ADMOB_BANNER_AD_UNIT_ID: ${{ secrets.ADMOB_IOS_BANNER_AD_UNIT_ID }}
           ADMOB_INTERSTITIAL_AD_UNIT_ID: ${{ secrets.ADMOB_IOS_INTERSTITIAL_AD_UNIT_ID }}
           ADMOB_REWARDED_AD_UNIT_ID: ${{ secrets.ADMOB_IOS_REWARDED_AD_UNIT_ID }}
         run: |
           set +e
-          flutter build ios --release --no-codesign \
+          flutter build ios --release --no-codesign ${FORCE_PREMIUM:+--dart-define=FORCE_PREMIUM=$FORCE_PREMIUM} \
             --dart-define=REVENUECAT_API_KEY="$REVENUECAT_API_KEY" --dart-define=ADMOB_BANNER_AD_UNIT_ID="$ADMOB_BANNER_AD_UNIT_ID" --dart-define=ADMOB_INTERSTITIAL_AD_UNIT_ID="$ADMOB_INTERSTITIAL_AD_UNIT_ID" --dart-define=ADMOB_REWARDED_AD_UNIT_ID="$ADMOB_REWARDED_AD_UNIT_ID" > /tmp/build.log 2>&1
           status=$?
-          tail -n 60 /tmp/build.log
+          tail -n 3 /tmp/build.log
           if [ $status -ne 0 ]; then
             grep -E "\.dart:[0-9]+|Error|error:|failed" /tmp/build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit $status
 
-      - name: 結果
+      # run 編號加 100：與過去在 tarot-content 建的 tarot-ios-run1–17 錯開。
+      - name: 打包未簽章 IPA 並發佈到私人 repo 的 Release
+        env:
+          GH_TOKEN: ${{ secrets.BUILDS_REPO_TOKEN }}
+          FORCE_PREMIUM: ${{ inputs.force_premium }}
         run: |
-          du -sh build/ios/iphoneos/Runner.app
-          echo "::notice::iOS 不簽章建置成功（Runner.app $(du -sh build/ios/iphoneos/Runner.app | cut -f1)）"
+          set -euo pipefail
+          ver=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          n=$((100 + GITHUB_RUN_NUMBER))
+          f="tarot_${ver}_ios_run${n}${FORCE_PREMIUM:+_premium}_unsigned.ipa"
+          mkdir -p _ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app _ipa/Payload/
+          (cd _ipa && zip -qry "../$f" Payload)
+          {
+            echo "程式 tarot-cards ${GITHUB_SHA}；未簽章 IPA，需用 Sideloadly 以 Apple ID 簽章後安裝。"
+            if [ -n "$FORCE_PREMIUM" ]; then echo "會員全開（無廣告）"; else echo "一般版（測試廣告，訂閱未開放）"; fi
+          } > notes.md
+          gh release create "tarot-ios-run${n}" "$f" \
+            --repo lawrence124875/tarot-content \
+            --title "塔羅 iOS ${ver}（run ${n}）${FORCE_PREMIUM:+［測試：會員］}" \
+            --notes-file notes.md > /dev/null
+          echo "::notice::已發佈到 tarot-content Release tarot-ios-run${n}（$(du -h "$f" | cut -f1)）"
