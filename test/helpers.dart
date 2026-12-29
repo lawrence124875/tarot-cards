@@ -31,6 +31,9 @@ class EmptyContentSource implements ContentSource {
 
   @override
   Future<LessonBook?> lessons() async => null;
+
+  @override
+  Future<BirthCardTexts?> birthCards() async => null;
 }
 
 /// 測試用：沒有任何牌面組（畫面改用程式畫的牌面）。

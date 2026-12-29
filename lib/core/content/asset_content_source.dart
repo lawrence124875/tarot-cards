@@ -75,4 +75,7 @@ class AssetContentSource implements ContentSource {
 
   @override
   Future<LessonBook?> lessons() => _load('lessons.json', LessonBook.fromJson);
+
+  @override
+  Future<BirthCardTexts?> birthCards() => _load('birthcard.json', BirthCardTexts.fromJson);
 }
