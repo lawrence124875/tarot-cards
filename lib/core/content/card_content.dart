@@ -239,6 +239,29 @@ class LessonSection {
   final String heading, body;
 }
 
+/// 生日牌／年度牌文字（內容檔 birthcard.json，0.9.0）：說明與 22 張大牌各一段。
+/// 鍵為大牌牌序字串（"0"–"21"）；每張有 birth（作為生日牌）、year（作為年度牌）。
+class BirthCardTexts {
+  BirthCardTexts.fromJson(Map<String, dynamic> j)
+      : intro = _s(j, 'intro'),
+        yearIntro = _s(j, 'yearIntro'),
+        cards = {
+          for (final e in _map(j['cards']).entries)
+            if (int.tryParse(e.key) != null) int.parse(e.key): BirthCardText.fromJson(_map(e.value)),
+        };
+
+  final String intro, yearIntro;
+  final Map<int, BirthCardText> cards;
+}
+
+class BirthCardText {
+  BirthCardText.fromJson(Map<String, dynamic> j)
+      : birth = _s(j, 'birth'),
+        year = _s(j, 'year');
+
+  final String birth, year;
+}
+
 String _s(Map<String, dynamic> m, String k) => (m[k] ?? '').toString();
 
 Map<String, dynamic> _map(Object? o) =>

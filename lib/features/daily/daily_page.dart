@@ -11,6 +11,7 @@ import '../../app/theme.dart';
 import '../../core/content/card_content.dart';
 import '../../core/tarot/draw.dart';
 import '../../l10n/l10n.dart';
+import '../share/share.dart';
 import '../../reading/reading_page.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/card_back.dart';
@@ -155,7 +156,18 @@ class _DailyPageState extends State<DailyPage> {
                     Text(r.forYou),
                   ],
                   const SizedBox(height: 20),
-                  Center(child: OutlinedButton(onPressed: _openReading, child: Text(l.dailyFullReading))),
+                  Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+                    OutlinedButton(onPressed: _openReading, child: Text(l.dailyFullReading)),
+                    // 分享今日一張（0.9.0）：牌面＋牌名＋肯定語
+                    Builder(
+                      builder: (context) => OutlinedButton.icon(
+                        icon: const Icon(Icons.ios_share, size: 18),
+                        label: Text(l.shareImage),
+                        onPressed: () => showShareCard(context,
+                            cardId: c.cardId, reversed: c.reversed, title: (_content?.affirmation ?? '').isEmpty ? l.featureDaily : _content!.affirmation),
+                      ),
+                    ),
+                  ]),
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(l.dailyComeBack, textAlign: TextAlign.center, style: t.bodySmall),

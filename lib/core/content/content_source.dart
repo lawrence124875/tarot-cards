@@ -14,4 +14,7 @@ abstract class ContentSource {
 
   /// 學習課程。
   Future<LessonBook?> lessons();
+
+  /// 生日牌與年度牌的文字（0.9.0）。
+  Future<BirthCardTexts?> birthCards();
 }

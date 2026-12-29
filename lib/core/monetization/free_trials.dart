@@ -11,6 +11,9 @@ class FreeTrials {
   /// 流日 × 今日一牌（Lawrence 2026-11-17：比照塔羅 × 雷諾曼）；種子為 numdaySeed（那天那張牌）。
   static const numday = 'numday';
 
+  /// 新年牌陣（0.9.0）：免費版一次完整體驗。種子固定 0（看過那一次的解讀不再鎖）。
+  static const year = 'year';
+
   final KeyValueFile _store;
   Map<String, dynamic> _data = {};
   bool _loaded = false;

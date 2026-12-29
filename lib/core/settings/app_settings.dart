@@ -16,6 +16,10 @@ class AppSettings extends ChangeNotifier {
   int dailyHour = 8;
   int dailyMinute = 0;
 
+  /// 新月／滿月當天提醒、每月 1 日回顧上個月的提醒（0.9.0，預設開啟；不在啟動時請求權限）。
+  bool moonReminder = true;
+  bool monthReviewReminder = true;
+
   /// 外觀：'system' 跟隨系統、'light' 淺色、'dark' 深色。
   String themeMode = 'system';
   static const themeModes = ['system', 'light', 'dark'];
@@ -28,13 +32,17 @@ class AppSettings extends ChangeNotifier {
     dailyReminder = j['dailyReminder'] as bool? ?? dailyReminder;
     dailyHour = (j['dailyHour'] as int? ?? dailyHour).clamp(0, 23);
     dailyMinute = (j['dailyMinute'] as int? ?? dailyMinute).clamp(0, 59);
+    moonReminder = j['moonReminder'] as bool? ?? moonReminder;
+    monthReviewReminder = j['monthReviewReminder'] as bool? ?? monthReviewReminder;
     final m = j['themeMode'] as String?;
     if (themeModes.contains(m)) themeMode = m!;
     _loaded = true;
     notifyListeners();
   }
 
-  Future<void> update({String? deckId, bool? reversals, bool? dailyReminder, int? dailyHour, int? dailyMinute, String? themeMode}) async {
+  Future<void> update({String? deckId, bool? reversals, bool? dailyReminder, int? dailyHour, int? dailyMinute, String? themeMode, bool? moonReminder, bool? monthReviewReminder}) async {
+    this.moonReminder = moonReminder ?? this.moonReminder;
+    this.monthReviewReminder = monthReviewReminder ?? this.monthReviewReminder;
     this.deckId = deckId ?? this.deckId;
     this.reversals = reversals ?? this.reversals;
     this.dailyReminder = dailyReminder ?? this.dailyReminder;
@@ -49,6 +57,8 @@ class AppSettings extends ChangeNotifier {
       'dailyHour': this.dailyHour,
       'dailyMinute': this.dailyMinute,
       'themeMode': this.themeMode,
+      'moonReminder': this.moonReminder,
+      'monthReviewReminder': this.monthReviewReminder,
     });
   }
 }

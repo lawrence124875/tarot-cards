@@ -132,11 +132,14 @@ void main() {
         // 今日一張：翻牌
         nav().popUntil((r) => r.isFirst);
         await _settle(tester);
-        await tester.scrollUntilVisible(find.text(l.featureDaily), -200, scrollable: homeList);
+        // 首頁捲回最上面再點（0.9.0 多了季節橫幅；往回捲 200 會停在卡片標題剛好被上緣切掉的位置）
+        tester.state<ScrollableState>(homeList).position.jumpTo(0);
+        await tester.pump();
         await _tapVisible(tester, find.text(l.featureDaily));
-        await _settle(tester);
+        await _settle(tester, frames: 40); // 等換頁動畫結束（首頁多了季節橫幅後，摺疊機阿拉伯文換頁較慢）
         final flip = find.widgetWithText(FilledButton, l.dailyFlip);
         await tester.scrollUntilVisible(flip, 200, scrollable: find.byType(Scrollable).last);
+        await tester.ensureVisible(flip);
         await tester.pump();
         await tester.tap(flip);
         await _settle(tester, frames: 30);

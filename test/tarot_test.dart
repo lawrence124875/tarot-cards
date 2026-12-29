@@ -106,7 +106,10 @@ void main() {
 
   group('牌陣', () {
     test('張數與關鍵位置', () {
-      const expected = {'one': (1, 0), 'three': (3, 1), 'advice': (3, 2), 'choice': (5, 0), 'relationship': (5, 2), 'celtic': (10, 0)};
+      const expected = {
+        'one': (1, 0), 'three': (3, 1), 'advice': (3, 2), 'newmoon': (3, 0), 'fullmoon': (3, 0), 'year': (13, 0),
+        'choice': (5, 0), 'relationship': (5, 2), 'celtic': (10, 0),
+      };
       expect(Spreads.all.map((s) => s.id), expected.keys);
       for (final s in Spreads.all) {
         expect(s.size, expected[s.id]!.$1, reason: s.id);
@@ -121,6 +124,9 @@ void main() {
       expect(Spreads.three.premium, isFalse);
       expect(Spreads.advice.premium, isFalse);
       expect(Spreads.celtic.premium, isTrue);
+      expect(Spreads.newMoon.premium, isFalse);
+      expect(Spreads.fullMoon.premium, isFalse);
+      expect(Spreads.year.premium, isTrue);
       expect(Spreads.celtic.source, SpreadSource.waite);
       expect(Spreads.celtic.positions[1].crossed, isTrue);
       expect(Spreads.byId('three'), Spreads.three);

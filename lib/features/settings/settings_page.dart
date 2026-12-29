@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/home_page.dart' show privacyPolicyUrl, termsOfServiceUrl;
+import '../../app/season_reminder_sync.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../core/deck/deck.dart';
@@ -134,6 +135,33 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 10),
             const DailyReminderTile(),
+            const SizedBox(height: 10),
+            // 新月／滿月與每月回顧提醒（0.9.0）
+            ListenableBuilder(
+              listenable: _s.settings,
+              builder: (context, _) => Card(
+                child: Column(children: [
+                  SwitchListTile(
+                    title: Text(l.settingsMoonReminder),
+                    subtitle: Text(l.settingsMoonReminderHint),
+                    value: _s.settings.moonReminder,
+                    onChanged: (v) async {
+                      await _s.settings.update(moonReminder: v);
+                      await MoonReminders.sync(_s, askPermission: v);
+                    },
+                  ),
+                  SwitchListTile(
+                    title: Text(l.settingsMonthReview),
+                    subtitle: Text(l.settingsMonthReviewHint),
+                    value: _s.settings.monthReviewReminder,
+                    onChanged: (v) async {
+                      await _s.settings.update(monthReviewReminder: v);
+                      await MonthReviewReminder.sync(_s);
+                    },
+                  ),
+                ]),
+              ),
+            ),
             const SizedBox(height: 24),
             Text(l.settingsAbout, style: t.titleMedium),
             const SizedBox(height: 8),

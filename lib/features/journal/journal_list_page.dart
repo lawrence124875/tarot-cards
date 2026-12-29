@@ -19,6 +19,8 @@ import '../lenormand/lenormand_widgets.dart';
 import '../runes/rune_widgets.dart';
 import 'journal_backup_menu.dart';
 import 'journal_entry_page.dart';
+import 'journal_stats_view.dart';
+import 'month_review_page.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 
 /// 日記篩選：依系統自動分類（交叉＝雙系統與三系統）。
@@ -342,6 +344,12 @@ class _JournalListPageState extends State<JournalListPage> {
                     ),
                   if (store != null)
                     IconButton(
+                      tooltip: l.monthReviewTitle,
+                      icon: const Icon(Icons.event_note_outlined),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MonthReviewPage())),
+                    ),
+                  if (store != null)
+                    IconButton(
                       tooltip: l.journalStatsTitle,
                       icon: const Icon(Icons.insights_outlined),
                       onPressed: () => _showStats(context, visible),
@@ -662,42 +670,7 @@ Future<void> _showStats(BuildContext context, List<JournalEntry> entries) async 
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(l.journalStatsTitle, style: t.titleLarge),
           const SizedBox(height: 12),
-          if (stats.total == 0)
-            Text(l.journalStatsEmpty)
-          else ...[
-            Text(l.journalStatsCards(stats.total)),
-            const SizedBox(height: 12),
-            for (final row in [
-              (l.arcanaMajor, stats.majors),
-              for (final s in Suit.values) ('${l.suitName(s)}（${l.elementLabel(s.element)}）', stats.suits[s]!),
-            ])
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  SizedBox(width: 120, child: Text(row.$1, style: t.bodySmall)),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: row.$2 / stats.total,
-                        minHeight: 8,
-                        color: TarotColors.rice,
-                        backgroundColor: TarotColors.mountain.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 36, child: Text('${row.$2}', textAlign: TextAlign.end, style: t.bodySmall)),
-                ]),
-              ),
-            const SizedBox(height: 8),
-            Text(l.journalStatsReversed(stats.reversed, stats.total), style: t.bodySmall),
-            if (stats.top.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(l.journalStatsTop, style: t.titleSmall),
-              const SizedBox(height: 6),
-              for (final c in stats.top) Text('${l.cardName(c.cardId)}　${l.journalStatsTimes(c.count)}'),
-            ],
-          ],
+          JournalStatsBody(stats: stats),
           const SizedBox(height: 16),
           Text(l.journalStatsNote, style: t.bodySmall?.copyWith(color: TarotColors.textSub)),
         ]),

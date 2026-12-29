@@ -1196,5 +1196,90 @@
   },
   "onboardUpgradeTitle": "升級會員",
   "onboardTrialBody": "第一次占卜完成了。想看得更深，會員還能：",
-  "onboardSeePlans": "看看會員方案"
+  "onboardSeePlans": "看看會員方案",
+  "yearFreeTrialHint": "免費版可以完整體驗一次",
+  "seasonYearTitle": "新年牌陣",
+  "seasonYearBody": "為 {year} 年抽 13 張：一張年度主題，加上每個月一張。",
+  "@seasonYearBody": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "moonNewBanner": "新月牌陣",
+  "moonNewBody": "新月前後適合種下新的意圖。抽 3 張，看看你想開始什麼。",
+  "moonFullBanner": "滿月牌陣",
+  "moonFullBody": "滿月前後適合整理與感謝。抽 3 張，看看什麼被照亮、什麼可以放下。",
+  "moonNotifyNewTitle": "今天是新月",
+  "moonNotifyNewBody": "花幾分鐘抽新月牌陣，為接下來的日子種下一個意圖。",
+  "moonNotifyFullTitle": "今天是滿月",
+  "moonNotifyFullBody": "花幾分鐘抽滿月牌陣，整理這段時間的收穫，也看看可以放下什麼。",
+  "monthReviewNotifyTitle": "上個月的塔羅回顧",
+  "monthReviewNotifyBody": "看看上個月常出現的牌，還有一個留給自己的問題。",
+  "settingsMoonReminder": "新月、滿月提醒",
+  "settingsMoonReminderHint": "新月與滿月當天晚上 8 點提醒",
+  "settingsMonthReview": "每月回顧提醒",
+  "settingsMonthReviewHint": "每月 1 日上午 10 點；上個月有日記才提醒",
+  "yearPersonal": "{year} 年・你的個人流年 {number}",
+  "@yearPersonal": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "yearCardLine": "年度牌：{cards}",
+  "@yearCardLine": {
+    "placeholders": {
+      "cards": {
+        "type": "String"
+      }
+    }
+  },
+  "yearNoBirthday": "在「生命靈數」輸入生日，就能看到這一年的流年數與年度牌。",
+  "birthCardTitle": "生日牌與年度牌",
+  "birthCardEntry": "生日牌與年度牌",
+  "birthCardSectionBirth": "你的生日牌",
+  "birthCardSectionYear": "{year} 年的年度牌",
+  "@birthCardSectionYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "birthCardNoBirthday": "輸入生日，就能看到屬於你的大阿爾克那。",
+  "birthCardMethod": "算法：把出生的年、月、日相加，再把各位數相加到 22 以內（Mary K. Greer 的做法）；年度牌用今年代替出生年。這是自我覺察的參考，不是預言。生日只在這支手機上計算。",
+  "monthReviewTitle": "每月回顧",
+  "monthReviewCount": "這個月記下 {count} 次抽牌",
+  "@monthReviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthReviewQuestion": "留給自己的問題",
+  "monthReviewEmpty": "這個月的日記還沒有紀錄。",
+  "monthReviewLocked": "免費版可以回顧最近 {days} 天內的紀錄；訂閱後可以回顧每一個月。",
+  "@monthReviewLocked": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "monthReviewUnlock": "解鎖所有月份",
+  "monthReviewQ1": "這個月最常出現的牌，讓你想起哪一個時刻？",
+  "monthReviewQ2": "這個月，你用什麼方式好好照顧了自己？",
+  "monthReviewQ3": "回頭看，這個月有什麼比你預期的更順利？",
+  "monthReviewQ4": "有沒有哪個問題你問了好幾次？現在的答案是什麼？",
+  "monthReviewQ5": "這個月的哪一份收穫，你想帶進下個月？",
+  "monthReviewQ6": "這個月你放下了什麼，讓自己輕鬆一點？",
+  "monthReviewQ7": "如果用一張牌形容這個月的你，會是哪一張？為什麼？",
+  "monthReviewQ8": "這個月有誰或什麼事，值得你說聲謝謝？"
 }

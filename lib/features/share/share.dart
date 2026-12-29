@@ -49,6 +49,15 @@ Future<void> showShareReading(
       builder: (_) => _ShareDialog(draw: draw, title: title, image: image),
     );
 
+/// 分享單張牌（今日一張、生日牌、年度牌，0.9.0）：牌面＋牌名＋[title]＋[text]（肯定語）。
+Future<void> showShareCard(BuildContext context, {required int cardId, bool reversed = false, required String title, String text = ''}) =>
+    showShareReading(
+      context,
+      draw: SpreadDraw(spreadId: 'one', methodId: DrawMethods.daily, cards: [DrawnCard(cardId, reversed: reversed)]),
+      title: title,
+      image: text.isEmpty ? null : text,
+    );
+
 void _failed(BuildContext context) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.shareFailed)));
 
