@@ -115,7 +115,51 @@ class Spreads {
     source: SpreadSource.waite,
   );
 
-  static const all = [one, three, advice, choice, relationship, celtic];
+  /// 新年牌陣（0.9.0）：上方一張年度主題，下方 1–12 月各一張（四欄三列）。會員牌陣，免費版有一次完整體驗。
+  static const year = Spread(
+    id: 'year',
+    positions: [
+      SpreadPosition('theme', 1.8, 0),
+      SpreadPosition('m1', 0, 1.9),
+      SpreadPosition('m2', 1.2, 1.9),
+      SpreadPosition('m3', 2.4, 1.9),
+      SpreadPosition('m4', 3.6, 1.9),
+      SpreadPosition('m5', 0, 3.7),
+      SpreadPosition('m6', 1.2, 3.7),
+      SpreadPosition('m7', 2.4, 3.7),
+      SpreadPosition('m8', 3.6, 3.7),
+      SpreadPosition('m9', 0, 5.5),
+      SpreadPosition('m10', 1.2, 5.5),
+      SpreadPosition('m11', 2.4, 5.5),
+      SpreadPosition('m12', 3.6, 5.5),
+    ],
+    keyPosition: 0,
+    premium: true,
+  );
+
+  /// 新月牌陣（0.9.0）：想種下的意圖、需要的滋養、第一步。免費。
+  static const newMoon = Spread(
+    id: 'newmoon',
+    positions: [
+      SpreadPosition('intention', 0, 0),
+      SpreadPosition('nurture', 1.2, 0),
+      SpreadPosition('step', 2.4, 0),
+    ],
+    keyPosition: 0,
+  );
+
+  /// 滿月牌陣（0.9.0）：被照亮的、可以放下的、值得感謝的。免費。
+  static const fullMoon = Spread(
+    id: 'fullmoon',
+    positions: [
+      SpreadPosition('illuminate', 0, 0),
+      SpreadPosition('release', 1.2, 0),
+      SpreadPosition('gratitude', 2.4, 0),
+    ],
+    keyPosition: 0,
+  );
+
+  static const all = [one, three, advice, newMoon, fullMoon, year, choice, relationship, celtic];
 
   static Spread byId(String id) => all.firstWhere((s) => s.id == id, orElse: () => one);
 }

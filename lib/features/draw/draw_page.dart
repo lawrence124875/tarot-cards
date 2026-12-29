@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../core/monetization/cast_quota.dart';
+import '../../core/monetization/free_trials.dart';
 import '../../core/tarot/draw.dart';
 import '../../core/tarot/spread.dart';
 import '../../l10n/l10n.dart';
@@ -146,6 +147,11 @@ class _DrawPageState extends State<DrawPage> {
 
   Future<void> _openReading() async {
     final draw = SpreadDraw(spreadId: _spread.id, methodId: _method, cards: _picked);
+    // 新年牌陣免費體驗：翻開看解讀時才用掉（0.9.0）
+    if (_spread.premium && !_s.isPremium && _spread.id == Spreads.year.id) {
+      await _s.trials.use(FreeTrials.year, 0);
+      if (!mounted) return;
+    }
     if ((_grant?.wantsInterstitial ?? false) && !_interstitialPlayed) {
       _interstitialPlayed = true; // 回頭再看同一次解讀不再播
       await playReadingInterstitial(context);

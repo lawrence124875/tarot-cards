@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'app/season_reminder_sync.dart';
 import 'app/app.dart';
 import 'app/daily_reminder_sync.dart';
 import 'app/feature_registry.dart';
@@ -76,6 +77,9 @@ Future<void> main() async {
   // 今日一張的提醒只排 14 天；每次開啟 App 往後補排。
   // 啟動時不請求通知權限（英文 App v9～10 在啟動時請求造成當機）；第一次抽牌或打開提醒開關時才請求，拒絕就顯示關閉。
   if (services.settings.dailyReminder) unawaited(syncDailyReminder(services, askPermission: false));
+  // 新月／滿月與每月回顧提醒（0.9.0）：啟動時往後補排（不請求權限）；日記有變動時重排每月回顧。
+  unawaited(syncSeasonReminders(services));
+  services.journal?.addListener(() => unawaited(MonthReviewReminder.sync(services)));
   // 桌面小工具（Android）：啟動、換牌面組、改生日時更新內容。
   HomeWidgetBridge.init();
   unawaited(syncHomeWidgets(services));

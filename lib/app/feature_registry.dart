@@ -9,6 +9,7 @@ import '../features/learn/learn_feature.dart';
 import '../features/lenormand/lenormand_feature.dart';
 import '../features/numerology/numerology_feature.dart';
 import '../features/runes/rune_feature.dart';
+import '../features/seasonal/seasonal_feature.dart';
 import '../core/telemetry/remote_flags.dart';
 import 'app_feature.dart';
 
@@ -27,6 +28,7 @@ final List<AppFeature> registeredFeatures = [
   tripleFeature,
   journalFeature,
   breathFeature,
+  seasonalFeature,
 ];
 
 /// 目前開放的功能：註冊表中、且遠端開關（`tr_feature_<id>`，§18）沒有關掉的。

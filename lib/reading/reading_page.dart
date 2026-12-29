@@ -20,6 +20,7 @@ import 'card_detail_page.dart';
 import 'east_west.dart';
 import 'save_reading_sheet.dart';
 import 'section.dart';
+import 'year_header.dart';
 
 /// 這次抽牌載入的內容：每張牌的解讀、牌陣文字、整體氛圍文字。
 class _Loaded {
@@ -158,6 +159,7 @@ class _ReadingPageState extends State<ReadingPage> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(l.questionShown(widget.question), textAlign: TextAlign.center, style: t.bodyMedium),
                 ),
+              if (_draw.spreadId == 'year' && !widget.review) const YearHeader(),
               if (_single)
                 Center(
                   child: SizedBox(
@@ -170,7 +172,7 @@ class _ReadingPageState extends State<ReadingPage> {
                 )
               else
                 SizedBox(
-                  height: _draw.cards.length > 5 ? 420 : 300,
+                  height: _draw.cards.length > 10 ? 480 : _draw.cards.length > 5 ? 420 : 300,
                   child: SpreadLayout(
                     spread: _draw.spread,
                     cards: _draw.cards,
