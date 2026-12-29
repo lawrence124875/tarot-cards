@@ -7,6 +7,8 @@ import '../../l10n/l10n.dart';
 import '../../shared/premium/ad_banner.dart';
 import '../../shared/premium/paywall_page.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../core/numerology/birth_card.dart';
+import 'birth_card_page.dart';
 import 'numerology_course_page.dart';
 import 'numerology_widgets.dart';
 
@@ -156,6 +158,13 @@ class _NumerologyHubPageState extends State<NumerologyHubPage> {
         title: l.numBirthdayNumber,
         subtitle: name(bd),
         onTap: () => _push(NumberDetailPage(number: bd, kind: NumberKind.birthday, texts: _texts)),
+      ),
+      // 生日牌與年度牌（0.9.0，免費）
+      NumTile(
+        icon: Icons.auto_awesome_outlined,
+        title: l.birthCardEntry,
+        subtitle: [for (final c in BirthCards.birth(birth)) l.cardName(c)].join(' · '),
+        onTap: () => _push(const BirthCardPage()),
       ),
       NumTile(
         number: pd,
