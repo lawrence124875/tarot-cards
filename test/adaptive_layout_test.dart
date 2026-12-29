@@ -22,6 +22,7 @@ import 'package:tarot_cards/core/soundscape/soundscape_files.dart';
 import 'package:tarot_cards/core/tarot/tarot_card.dart';
 import 'package:tarot_cards/features/breath/breath_page.dart';
 import 'package:tarot_cards/features/draw/draw_page.dart';
+import 'package:tarot_cards/features/daily/daily_page.dart';
 import 'package:tarot_cards/features/journal/journal_list_page.dart';
 import 'package:tarot_cards/features/learn/learn_hub_page.dart';
 import 'package:tarot_cards/l10n/l10n.dart';
@@ -134,10 +135,13 @@ void main() {
         await _settle(tester);
         await tester.scrollUntilVisible(find.text(l.featureDaily), -200, scrollable: homeList);
         await _tapVisible(tester, find.text(l.featureDaily));
-        await _settle(tester);
+        await _settle(tester, frames: 40); // 等換頁動畫結束（首頁多了季節橫幅後，摺疊機阿拉伯文換頁較慢）
         final flip = find.widgetWithText(FilledButton, l.dailyFlip);
         await tester.scrollUntilVisible(flip, 200, scrollable: find.byType(Scrollable).last);
+        await tester.ensureVisible(flip);
         await tester.pump();
+        // ignore: avoid_print
+        print('DEBUG flip rect=${tester.getRect(flip)} scaffolds=${[for (final e in find.byType(Scaffold).evaluate()) '${e.widget.runtimeType}@${tester.getRect(find.byElementPredicate((x) => x == e))}/${e.findAncestorWidgetOfExactType<TodayTab>() != null}']} scroll=${[for (final e in find.byType(Scrollable).evaluate()) tester.getRect(find.byElementPredicate((x) => x == e))]} pages=${find.byType(DailyPage).evaluate().length}/${find.byType(DrawPage).evaluate().length}');
         await tester.tap(flip);
         await _settle(tester, frames: 30);
         expect(await services.daily.today(DateTime.now()), isNotNull);
