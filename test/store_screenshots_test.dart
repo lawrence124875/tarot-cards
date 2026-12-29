@@ -1,5 +1,5 @@
 // 商店截圖（tarot-content store_screenshots.yml 以 --update-goldens 執行）：16 語各 8 張，
-// 1080×1920。0.9.0 起前幾張放新年牌陣、生日牌、生命靈數、新月牌陣。另產生 check_dark_ 開頭的深色模式檢查圖（不上架）。
+// 1080×1920。0.9.0 起前幾張放新年牌陣、生日牌、生命靈數、牌陣（含新月／滿月）。另產生 check_dark_ 開頭的深色模式檢查圖（不上架）。
 // 需要 CI 匯入的內容、牌圖與字型；一般 flutter test 會略過（沒有內容檔）。
 
 import 'dart:convert';
@@ -23,6 +23,7 @@ import 'package:tarot_cards/core/reminders/reminder_service.dart';
 import 'package:tarot_cards/core/runes/runes.dart';
 import 'package:tarot_cards/core/tarot/draw.dart';
 import 'package:tarot_cards/features/cross/cross_hub_page.dart';
+import 'package:tarot_cards/features/draw/spread_picker_page.dart';
 import 'package:tarot_cards/features/lenormand/lenormand_hub_page.dart';
 import 'package:tarot_cards/features/numerology/birth_card_page.dart';
 import 'package:tarot_cards/features/numerology/numerology_hub_page.dart';
@@ -135,20 +136,18 @@ void main() {
         ),
         readingIndexes: const [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       );
-      final newMoon = ReadingPage(
-        draw: SpreadDraw(
-          spreadId: 'newmoon',
-          methodId: DrawMethods.quick,
-          cards: const [DrawnCard(17), DrawnCard(3), DrawnCard(22)],
-        ),
-        readingIndexes: const [0, 0, 0],
-      );
 
       await shot('01_home');
       await page('02_year', year);
       await page('03_birthcard', BirthCardPage(now: DateTime(2027, 1, 2)));
       await page('04_numerology', const NumerologyHubPage());
-      await page('05_newmoon', newMoon);
+      // 牌陣清單捲到新月／滿月／新年牌陣
+      nav().push(MaterialPageRoute<void>(builder: (_) => const SpreadPickerPage()));
+      await settle();
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -560));
+      await shot('05_spreads');
+      nav().pop();
+      await tester.pump(const Duration(seconds: 1));
       await page('06_cross', const CrossHubPage());
       await page('07_lenormand', const LenormandHubPage());
       await tab(Icons.style_outlined);
