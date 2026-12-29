@@ -64,3 +64,4 @@ GoogleService-Info.plist
 
 # LC Lab 其他 App 圖示只在私人 repo（tarot-content branding/other_apps），建置時匯入
 /assets/other_apps/*.png
+__pycache__/
