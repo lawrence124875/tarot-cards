@@ -94,27 +94,27 @@ void main() {
   });
 
   group('每日提醒', () {
-    test('一次排好 14 天，已過的時間略過；關閉時只取消', () async {
+    test('一次排好 30 天，已過的時間略過；關閉時只取消', () async {
       final r = _RecordingReminders();
       final ok = await DailyReminders.apply(r,
           enabled: true, hour: 8, minute: 30, title: 't', body: 'b', now: DateTime(2026, 10, 12, 9));
       expect(ok, isTrue);
-      expect(r.cancelled, List.generate(14, (i) => DailyReminders.baseId + i));
-      expect(r.scheduled, hasLength(13)); // 今天 8:30 已過
+      expect(r.cancelled, List.generate(30, (i) => DailyReminders.baseId + i));
+      expect(r.scheduled, hasLength(29)); // 今天 8:30 已過
       expect(r.scheduled.first, (DailyReminders.baseId + 1, DateTime(2026, 10, 13, 8, 30)));
-      expect(r.scheduled.last.$2, DateTime(2026, 10, 25, 8, 30));
+      expect(r.scheduled.last.$2, DateTime(2026, 11, 10, 8, 30));
 
       final off = _RecordingReminders();
       await DailyReminders.apply(off, enabled: false, hour: 8, minute: 0, title: 't', body: 'b');
       expect(off.scheduled, isEmpty);
-      expect(off.cancelled, hasLength(14));
+      expect(off.cancelled, hasLength(30));
     });
 
     test('當天已抽過：今天的提醒不發，從明天開始', () async {
       final r = _RecordingReminders();
       await DailyReminders.apply(r,
           enabled: true, hour: 20, minute: 0, title: 't', body: 'b', now: DateTime(2026, 10, 12, 9), skipToday: true);
-      expect(r.scheduled, hasLength(13));
+      expect(r.scheduled, hasLength(29));
       expect(r.scheduled.first.$2, DateTime(2026, 10, 13, 20));
     });
 

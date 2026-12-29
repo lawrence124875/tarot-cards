@@ -50,7 +50,7 @@ class DailyReminders {
 
   static const payload = 'daily';
   static const baseId = 7700000;
-  static const days = 14;
+  static const days = 30; // 2026-12-29 由 14 改 30：超過兩週沒開 App 仍會提醒（iOS 上限 64 則，夠用）
 
   /// [bodyFor]：每天各自的內文（例如當天的流日主題）；回傳 null 用 [body]。
   static Future<bool> apply(
