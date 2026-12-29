@@ -138,6 +138,8 @@ void main() {
         final flip = find.widgetWithText(FilledButton, l.dailyFlip);
         await tester.scrollUntilVisible(flip, 200, scrollable: find.byType(Scrollable).last);
         await tester.pump();
+        // ignore: avoid_print
+        print('DEBUG flip rect=${tester.getRect(flip)} top=${find.byType(Scaffold).evaluate().length}');
         await tester.tap(flip);
         await _settle(tester, frames: 30);
         expect(await services.daily.today(DateTime.now()), isNotNull);
