@@ -152,6 +152,8 @@ class AppFonts {
 
   /// 歐洲五語（de、fr、it、tr、pl，2026-11-30）：Noto Serif／Sans 為主（思源 TC 缺 ę ł ś ı ş ğ 等字母），
   /// 中文字（使用者輸入）由 TC、SC 補。
+  /// 2026-12-30 起英、西、葡、越、印尼也用這組：思源 TC 的彎引號 ‘ ’ “ ” 是全形（寬 1 em），
+  /// 英文會變成「Today’ s card」；Noto Sans／Serif 的彎引號是一般寬度。簡中的 “” 仍用全形，維持中文字族。
   static const latin =
       AppFonts._('NotoSerif', 'NotoSans', ['NotoSerifTC', 'NotoSerifSC'], ['NotoSansTC', 'NotoSansSC']);
 
@@ -161,7 +163,7 @@ class AppFonts {
         'ko' => korean,
         'th' => thai,
         'ar' => arabic,
-        'de' || 'fr' || 'it' || 'tr' || 'pl' => latin,
+        'de' || 'fr' || 'it' || 'tr' || 'pl' || 'en' || 'es' || 'pt' || 'vi' || 'id' => latin,
         _ => chinese,
       };
 
