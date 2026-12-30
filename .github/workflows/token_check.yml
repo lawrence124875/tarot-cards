@@ -1,0 +1,21 @@
+name: Token check
+# 一次性檢查：只確認 BUILDS_REPO_TOKEN 能讀寫 tarot-content，不下載內容、不寫入任何東西。不合併到 main。
+on:
+  push:
+    branches: [claude/token-check]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          T: ${{ secrets.BUILDS_REPO_TOKEN }}
+        run: |
+          api=https://api.github.com/repos/lawrence124875/tarot-content
+          q() { curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" -H 'Accept: application/vnd.github+json' "$@"; }
+          r=$(q "$api/contents/README.md")
+          # 用不存在的 commit 建 ref：有寫入權限回 422，沒有回 403；兩者都不會建立任何東西。
+          w=$(q -X POST "$api/git/refs" -d '{"ref":"refs/heads/token-check-probe","sha":"0000000000000000000000000000000000000001"}')
+          echo "::notice::讀取 HTTP ${r}（200＝有效）；寫入 HTTP ${w}（422＝有權限）"
+          [ "$r" = 200 ] && [ "$w" = 422 ]
