@@ -30,7 +30,11 @@ Future<void> main() async {
   // Firebase（Analytics、Crashlytics、Remote Config，HANDOFF §18）放最前面，才接得到啟動中的當機；
   // 失敗不影響 App（統計不送、遠端開關全照預設）。
   final sharingStore = FileUsageSharingStore();
-  final sharing = await sharingStore.load();
+  // 歐洲經濟區、英國、瑞士沒選過＝未同意（預設不統計）；其他地區沒選過＝預設統計，可在設定關閉。
+  final sharing = initialSharing(
+    saved: await sharingStore.load(),
+    optIn: requiresOptIn(WidgetsBinding.instance.platformDispatcher.locales),
+  );
   final telemetry = await FirebaseTelemetry.init(featureIds: registeredFeatures.map((f) => f.id), sharing: sharing);
   final usage = UsageSharing(initial: sharing, store: sharingStore, apply: telemetry.setSharing);
   _registerFontLicenses();
