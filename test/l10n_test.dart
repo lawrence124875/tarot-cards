@@ -168,6 +168,10 @@ void main() {
     expect(AppFonts.forLanguage('th'), AppFonts.thai);
     expect(AppFonts.forLanguage('ar'), AppFonts.arabic);
     expect(AppFonts.forLanguage('zh'), AppFonts.chinese);
+    // 拉丁字母語系不用思源 TC（其彎引號為全形，「Today’ s」會多出空白）
+    for (final l in ['en', 'es', 'pt', 'vi', 'id', 'de', 'fr', 'it', 'tr', 'pl']) {
+      expect(AppFonts.forLanguage(l), AppFonts.latin, reason: l);
+    }
   });
 
   test('阿拉伯文內容：«…» 內的外文原文以 LRI／PDI 隔離，阿拉伯文引文不動', () {
