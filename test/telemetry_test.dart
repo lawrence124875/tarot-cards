@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tarot_cards/app/feature_registry.dart';
 import 'package:tarot_cards/core/events/event_bus.dart';
@@ -127,7 +129,7 @@ void main() {
   test('使用統計開關：存檔並通知 Firebase，同值不重複通知', () async {
     final store = MemoryUsageSharingStore();
     final applied = <bool>[];
-    final u = UsageSharing(initial: await store.load(), store: store, apply: (v) async => applied.add(v));
+    final u = UsageSharing(initial: initialSharing(saved: await store.load(), optIn: false), store: store, apply: (v) async => applied.add(v));
     expect(u.enabled.value, isTrue);
     await u.set(false);
     await u.set(false);
@@ -135,5 +137,38 @@ void main() {
     expect(applied, [false]);
     await u.set(true);
     expect(applied, [false, true]);
+  });
+
+  test('使用統計地區：歐洲經濟區、英國、瑞士要先同意，其他地區不用', () {
+    for (final c in ['DE', 'FR', 'IT', 'PL', 'NL', 'SE', 'IE', 'GB', 'CH', 'NO', 'IS', 'LI', 'RE']) {
+      expect(requiresOptIn([Locale('xx', c)]), isTrue, reason: c);
+    }
+    for (final c in ['TW', 'US', 'JP', 'BR', 'TR', 'CA', 'MX', 'SA', 'ID']) {
+      expect(requiresOptIn([Locale('xx', c)]), isFalse, reason: c);
+    }
+    // 語言和地區不同時以地區為準
+    expect(requiresOptIn(const [Locale('en', 'DE')]), isTrue);
+    expect(requiresOptIn(const [Locale('de', 'US')]), isFalse);
+    expect(requiresOptIn(const [Locale('fr', 'ca')]), isFalse);
+    // 第一個語系沒國家時看下一個有國家的
+    expect(requiresOptIn(const [Locale('en'), Locale('zh', 'TW')]), isFalse);
+    expect(requiresOptIn(const [Locale('en'), Locale('de', 'AT')]), isTrue);
+    // 都沒國家：只有歐洲本地語言才算
+    expect(requiresOptIn(const [Locale('de')]), isTrue);
+    expect(requiresOptIn(const [Locale('fr')]), isFalse);
+    expect(requiresOptIn(const [Locale('en')]), isFalse);
+    expect(requiresOptIn(const []), isFalse);
+  });
+
+  test('使用統計預設：選過就尊重，沒選過時歐洲不統計、其他地區統計', () async {
+    expect(initialSharing(saved: null, optIn: true), isFalse);
+    expect(initialSharing(saved: null, optIn: false), isTrue);
+    expect(initialSharing(saved: true, optIn: true), isTrue); // 歐洲使用者自己打開過
+    expect(initialSharing(saved: false, optIn: false), isFalse); // 其他地區自己關掉過
+    final store = MemoryUsageSharingStore();
+    final eu = UsageSharing(initial: initialSharing(saved: await store.load(), optIn: true), store: store);
+    expect(eu.enabled.value, isFalse);
+    await eu.set(true);
+    expect(initialSharing(saved: await store.load(), optIn: true), isTrue);
   });
 }
