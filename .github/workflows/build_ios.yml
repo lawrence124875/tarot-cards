@@ -158,6 +158,18 @@ jobs:
           f="tarot_${ver}_ios_run${n}${FORCE_PREMIUM:+_premium}_unsigned.ipa"
           mkdir -p _ipa/Payload
           cp -R build/ios/iphoneos/Runner.app _ipa/Payload/
+          app=_ipa/Payload/Runner.app
+          appex="$app/PlugIns/TarotWidget.appex"
+          test -d "$appex" || { echo "::error::IPA 裡沒有 TarotWidget.appex"; exit 1; }
+          # 小工具擴充版本號跟 App 一致
+          for k in CFBundleShortVersionString CFBundleVersion; do
+            /usr/libexec/PlistBuddy -c "Set :$k $(/usr/libexec/PlistBuddy -c "Print :$k" "$app/Info.plist")" "$appex/Info.plist"
+          done
+          # ad-hoc 簽章帶 entitlements（做法同奇門羅盤）：側載工具從簽章讀要哪些權限
+          for fw in "$app"/Frameworks/*; do codesign -f -s - "$fw"; done
+          codesign -f -s - --entitlements ios/TarotWidget/TarotWidget.entitlements "$appex"
+          codesign -f -s - --entitlements ios/Runner/Runner.entitlements "$app"
+          codesign -d --entitlements - "$appex" 2>&1 | grep -q application-groups || echo "::warning::小工具簽章未見 application-groups"
           (cd _ipa && zip -qry "../$f" Payload)
           {
             echo "程式 tarot-cards ${GITHUB_SHA}；未簽章 IPA，需用 Sideloadly 以 Apple ID 簽章後安裝。"
