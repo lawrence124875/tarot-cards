@@ -109,6 +109,12 @@ class HomeWidgetBridge {
       }
       report.add('$g ok=$ok/${out.length}${err == null ? '' : ' err=$err'}');
     }
+    // 側載沒給 App Group（免費 Apple ID＋Sideloadly）時，原生端把資料經鑰匙圈轉交小工具
+    try {
+      report.add('${await _channel.invokeMethod<String>('publish', out)}');
+    } catch (x) {
+      report.add('publish err=$x');
+    }
     diagnostic.value = '${report.join('\n')}\n$_prov';
     _group = null;
     await _ensureGroup();

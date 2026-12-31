@@ -14,6 +14,14 @@ enum TarotWidgetChannel {
         result(TarotGroup.id)
       case "groups":
         result(TarotGroup.all)
+      case "publish":
+        // 沒有 App Group（免費 Apple ID＋Sideloadly）時，資料經鑰匙圈轉交小工具；有的話不用做
+        guard TarotShared.granted == nil else { result("group \(TarotShared.granted!)"); return }
+        var values: [String: Any] = [:]
+        for (k, v) in call.arguments as? [String: Any] ?? [:] {
+          values[k] = (v as? FlutterStandardTypedData)?.data ?? v
+        }
+        result(TarotShared.publish(values))
       case "update":
         // 寫進簽章裡每一個 App Group：側載工具給 App 與小工具的群組名稱不一定相同
         if let args = call.arguments as? [String: Any] {

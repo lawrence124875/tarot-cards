@@ -24,32 +24,60 @@ private func midnight(after d: Date, plus days: Int = 1) -> Date {
     .addingTimeInterval(5)
 }
 
-private var store: UserDefaults? { UserDefaults(suiteName: TarotGroup.readId) }
+/// 讀取來源：有 App Group 用 App Group；沒有（免費 Apple ID＋Sideloadly）改讀鑰匙圈（TarotShared）。
+private struct Store {
+  let d: UserDefaults?
+  let shared: [String: Any]?
+
+  init() {
+    let g = TarotShared.granted.map { _ in TarotGroup.readId }
+    d = g.flatMap { UserDefaults(suiteName: $0) }
+    shared = d?.string(forKey: "daily_title") == nil ? TarotShared.load() : nil
+  }
+
+  var useShared: Bool { shared != nil }
+
+  func string(_ key: String) -> String? {
+    useShared ? shared?[key] as? String : d?.string(forKey: key)
+  }
+
+  func bool(_ key: String) -> Bool {
+    useShared ? (shared?[key] as? Bool ?? (shared?[key] as? NSNumber)?.boolValue ?? false) : (d?.bool(forKey: key) ?? false)
+  }
+
+  func data(_ key: String) -> Data? {
+    useShared ? shared?[key] as? Data : d?.data(forKey: key)
+  }
+
+  /// 沒有內容時的原因代碼：W1＝讀不到 App 的資料（側載沒給共用權限）；W2＝可共用但 App 還沒存過。
+  var emptyCode: String? {
+    if string("daily_title") != nil { return nil }
+    if d == nil && shared == nil { return "W1" }
+    return "W2"
+  }
+}
+
+private var store: Store { Store() }
 
 private func text(_ key: String, _ fallback: String = "") -> String {
-  let s = store?.string(forKey: key) ?? ""
+  let s = store.string(key) ?? ""
   return s.isEmpty ? fallback : s
 }
 
 private func image(_ name: String) -> UIImage? {
-  // App 用 home_widget 存成二進位 PNG（舊版存檔案，一併相容）
-  if let d = store?.data(forKey: name), let img = UIImage(data: d) { return img }
-  guard let url = TarotGroup.file(name, group: TarotGroup.readId) else { return nil }
+  // App 用 home_widget 存成二進位 PNG（舊版存檔案，一併相容）；鑰匙圈裡是 JPEG
+  let s = store
+  if let d = s.data(name), let img = UIImage(data: d) { return img }
+  guard !s.useShared, let url = TarotGroup.file(name, group: TarotGroup.readId) else { return nil }
   return UIImage(contentsOfFile: url.path)
 }
 
-/// 讀不到 App 寫入的資料時顯示（方便側載測試時找原因）：小工具看得到的群組。
+/// 讀不到 App 寫入的資料時顯示原因代碼（方便側載測試時找原因）。
 struct Diagnose: View {
-  private var info: String {
-    var groups = "(no provision)"
-    if let raw = TarotGroup.raw { groups = raw.isEmpty ? "(no groups)" : raw.joined(separator: ", ") }
-    let app: String = UserDefaults(suiteName: TarotGroup.base)?.string(forKey: "app_groups") ?? "-"
-    return "⚠︎ " + groups + " | app: " + app
-  }
-
   var body: some View {
-    if store?.string(forKey: "daily_title") == nil {
-      Text(info).font(.system(size: 8)).foregroundColor(muted).lineLimit(3)
+    if let code = store.emptyCode {
+      Text(code == "W1" ? "小工具讀不到 App 資料，請開一次 App (W1)" : "請先開一次 App (W2)")
+        .font(.system(size: 9)).foregroundColor(muted).lineLimit(3).minimumScaleFactor(0.7)
     }
   }
 }
@@ -101,7 +129,7 @@ struct DailyView: View {
     let small = family == .systemSmall
     HStack(spacing: 10) {
       CardImage(img: e.drawn ? image("daily_art_img") : image("daily_back_img"),
-                reversed: e.drawn && store?.bool(forKey: "daily_reversed") == true)
+                reversed: e.drawn && store.bool("daily_reversed"))
       VStack(alignment: .leading, spacing: 3) {
         Text(text("daily_title", "Tarot")).font(.caption2).foregroundColor(gold).lineLimit(1)
         Text(e.drawn ? text("daily_name") : text("daily_prompt"))
